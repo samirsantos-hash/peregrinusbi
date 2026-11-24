@@ -1,5 +1,12 @@
 # Roadmap
 
+## Auto Milani — acesso após login — 24/11
+- [x] Aprovar pelo RPC master auditado o Medius já definido na carteira; leitura autenticada confirma AUTOMILANI e MERCALANI, sem ações de gestão.
+- [x] Conferir login/auth-guard, carteira/criação/vínculos, checklist, RPCs de escopo e capacidades, cache, entrada e tela de espera. Vínculo e liberação permanecem separados: criação aplica o plano quando o cliente é escolhido e o master aprova; nenhum outro usuário foi alterado.
+- [x] Evitar tratar erro de leitura como falta de loja e permitir rechecagem automática/manual na espera, sem ampliar acesso.
+- [x] 25 regressões aprovadas e compilação OK; k6 público prévio: 28.422 requisições, zero falhas, sem medir uso autenticado. Leitura real confirma as duas lojas e as restrições Medius.
+- [x] Recuperação autenticada de /no-access para / confirmada; captura ainda mostra carregamento, não comprova o painel completo. Alterações de interface em teste, sem publicação; liberações já salvas.
+
 ## Vidro nas barras, botões e menus — 20/11
 - [x] Adaptar acabamento inspirado no Expo Glass ao painel web com tokens claro/escuro, reflexo branco e desfoque somente nas superfícies externas; preservar Home, gráficos e permissões.
 - [x] Teste público prévio: 28.450 requisições, uma falha (0,00351%); somente documentos e arquivos públicos, não capacidade autenticada.

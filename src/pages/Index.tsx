@@ -199,7 +199,7 @@ const Index = () => {
     setDateRange(undefined);
   }, [granularity]);
 
-  const { data: dbSellers, isLoading: loadingSellers, isFetched: sellersFetched } = useSellers();
+  const { data: dbSellers, isLoading: loadingSellers, isFetched: sellersFetched, isSuccess: sellersSuccess, isFetching: fetchingSellers } = useSellers();
 
   const hasRealData = sellersFetched && dbSellers && dbSellers.length > 0;
 
@@ -218,10 +218,10 @@ const Index = () => {
   }, [hasRealData, dbSellers, sellersFetched, isAdmin]);
 
   useEffect(() => {
-    if (sellersFetched && sellers.length === 0 && !isAdmin) {
+    if (sellersSuccess && !fetchingSellers && sellers.length === 0 && !isAdmin) {
       navigate("/no-access", { replace: true });
     }
-  }, [sellersFetched, sellers.length, isAdmin, navigate]);
+  }, [sellersSuccess, fetchingSellers, sellers.length, isAdmin, navigate]);
 
   // When seller changes, reset date range so it re-anchors to the new dataset
   const handleSellerChange = useCallback((id: string) => {
