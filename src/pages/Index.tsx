@@ -1,6 +1,6 @@
 import AguiaLogo from "@/components/aura/AguiaLogo";
 import MarcaEcom from "@/components/MarcaEcom";
-import { useState, useMemo, useEffect, useCallback, useRef, lazy, Suspense } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef, lazy, Suspense, startTransition } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -154,7 +154,7 @@ const Index = () => {
       const next = new URLSearchParams(searchParams);
       next.set("aba", ABA_ALIAS[tab] ?? tab);
       next.delete("subaba");
-      setSearchParams(next, { replace: true });
+      startTransition(() => setSearchParams(next, { replace: true }));
     },
     [searchParams, setSearchParams],
   );
@@ -466,6 +466,13 @@ const Index = () => {
     return formatarPeriodoBr(fromStr, toStr);
   }, [dateRange]);
 
+  // Turbo: seções já abertas ficam guardadas (ocultas) até mudar loja, período ou granularidade.
+  const chaveVisitadas = `${selectedSeller}-${granularity}-${dateRange?.from?.getTime()}-${dateRange?.to?.getTime()}`;
+  const visitadasRef = useRef<{ chave: string; abas: Set<string> }>({ chave: chaveVisitadas, abas: new Set() });
+  if (visitadasRef.current.chave !== chaveVisitadas) visitadasRef.current = { chave: chaveVisitadas, abas: new Set() };
+  visitadasRef.current.abas.add(activeTab);
+  const visitadas = visitadasRef.current.abas;
+
   return (
     <FiltroPainelContext.Provider value={filtroPainel}>
     <div className="panel-workspace min-h-screen">
@@ -584,15 +591,8 @@ const Index = () => {
                       <span>Seções</span>
                     </Button>
                   </div>
-              <GuardaPermissao permissao={`${SECAO_PERMISSAO[activeTab] ?? 'resumo'}.visualizar`}><Suspense fallback={<div role="status" aria-label="Carregando análise" className="flex justify-center py-12"><Loader2 aria-hidden="true" className="h-5 w-5 animate-spin text-primary" /></div>}><AnimatePresence mode="wait">
-                <motion.div
-                  key={`${activeTab}-${pagina}-${selectedSeller}-${granularity}-${dateRange?.from?.getTime()}-${dateRange?.to?.getTime()}`}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.15 }}
-                  className="mt-0">
-                  <TabsContent value="efficiency" className="mt-0 space-y-5">
+              <GuardaPermissao permissao={`${SECAO_PERMISSAO[activeTab] ?? 'resumo'}.visualizar`}><Suspense fallback={<div role="status" aria-label="Carregando análise" className="flex justify-center py-12"><Loader2 aria-hidden="true" className="h-5 w-5 animate-spin text-primary" /></div>}><div key={chaveVisitadas} className="mt-0">
+                  <TabsContent value="efficiency" forceMount={visitadas.has("efficiency") || undefined} className="mt-0 space-y-5 data-[state=inactive]:hidden">
                     {pagina === "geral" && (
                       <div className="flex justify-end">
                         <label className="inline-flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
@@ -636,7 +636,7 @@ const Index = () => {
                       </>
                     } />
                   </TabsContent>
-                  <TabsContent value="pock" className="mt-0 space-y-5">
+                  <TabsContent value="pock" forceMount={visitadas.has("pock") || undefined} className="mt-0 space-y-5 data-[state=inactive]:hidden">
                     {pagina === "resumo" && <PockPanel
                       sellerId={selectedSeller || undefined}
                       nickname={sellers.find((s) => s.id === selectedSeller)?.nickname}
@@ -647,10 +647,10 @@ const Index = () => {
                     {pagina === "carteira" && <VerticalCarteirasTabela sellerId={selectedSeller || undefined} />}
                     {pagina === "produtos" && <FullProdutosApi key={selectedSeller} custId={sellerCustIdMap[selectedSeller]} />}
                   </TabsContent>
-                  <TabsContent value="competitiveness" className="mt-0 space-y-5">
+                  <TabsContent value="competitiveness" forceMount={visitadas.has("competitiveness") || undefined} className="mt-0 space-y-5 data-[state=inactive]:hidden">
                     {pagina === "carteira" ? <CarteiraNaSecao secao="competitiveness" /> : pagina === "concorrentes" ? <BuscaConcorrentes /> : <CompetitivenessPanel pagina={pagina} custId={selectedSeller ? sellerCustIdMap[selectedSeller] : undefined} kpis={displayKpis} monthlyKpis={isDailyPeriod ? [] : mensalSelecionado} sellers={sellers.map(s => ({ id: s.id }))} sellerCustIdMap={sellerCustIdMap} listingsQuality={listingsQuality} dataGranularity={granularity} />}
                   </TabsContent>
-                  <TabsContent value="publicidade" className="mt-0 space-y-5">
+                  <TabsContent value="publicidade" forceMount={visitadas.has("publicidade") || undefined} className="mt-0 space-y-5 data-[state=inactive]:hidden">
                     {isConsolidado ? <CarteiraNaSecao secao="publicidade" /> : <>
                       {pagina === "resumo" && <MlAoVivo secao="publicidade" custId={sellerCustIdMap[selectedSeller]} />}
                       {pagina === "sinergia" && <ResumoSinergiaCorrelacoes custId={sellerCustIdMap[selectedSeller]} />}
@@ -658,7 +658,7 @@ const Index = () => {
                       {pagina === "historico" && <PublicidadePanel variante="evolucao" diario={resumoDiario} sellerUuid={selectedSeller} custId={sellerCustIdMap[selectedSeller]} fromDate={dateRange?.from ? formatDateString(dateRange.from) : minStr} toDate={dateRange?.to ? formatDateString(dateRange.to) : anchorStr} sellerNickname={sellers.find(s => s.id === selectedSeller)?.nickname} />}
                     </>}
                   </TabsContent>
-                  <TabsContent value="logistics" className="mt-0 space-y-5">
+                  <TabsContent value="logistics" forceMount={visitadas.has("logistics") || undefined} className="mt-0 space-y-5 data-[state=inactive]:hidden">
                     {pagina === "resumo-logistica" && <>
                       {isConsolidado && <CarteiraNaSecao secao="logistics" />}
                       <LogisticsPanel kpis={displayKpis} dataGranularity={granularity} eligibilityItems={eligibilityItems || []} />
@@ -667,7 +667,7 @@ const Index = () => {
                     {pagina === "full" && <><UpliftFullPanel custId={sellerCustIdMap[selectedSeller]} /><StockoutRiskPanel sellerId={selectedSeller} custId={sellerCustIdMap[selectedSeller]} /></>}
                     {pagina === "flex" && <FlexDesempenho lojas={hasRealData ? sellers : []} />}
                   </TabsContent>
-                  <TabsContent value="quality" className="mt-0 space-y-5">
+                  <TabsContent value="quality" forceMount={visitadas.has("quality") || undefined} className="mt-0 space-y-5 data-[state=inactive]:hidden">
                     <JuniorActionBanner abaId="quality" dados={dadosJunior} />
                     {(() => {
                       const latest: any = [...displayKpis].sort((a: any, b: any) => b.date.localeCompare(a.date))[0] || {};
@@ -702,13 +702,13 @@ const Index = () => {
                       );
                     })()}
                   </TabsContent>
-                  <TabsContent value="clips" className="mt-0 space-y-5">
+                  <TabsContent value="clips" forceMount={visitadas.has("clips") || undefined} className="mt-0 space-y-5 data-[state=inactive]:hidden">
                     {pagina === "resumo" && <>{isConsolidado && <CarteiraNaSecao secao="clips" />}
                     <ClipsAudiencePanel kpis={displayKpis} eligibilityItems={eligibilityItems || []} listingsQuality={listingsQuality || []} sellerCustIdMap={sellerCustIdMap} selectedSeller={selectedSeller} dataGranularity={granularity} />
                     </>}
                     {pagina === "qualidade" && !isConsolidado && <QualityRadarPanel kpis={displayKpis} sellerCustIdMap={sellerCustIdMap} />}
                   </TabsContent>
-                  <TabsContent value="opportunities" className="mt-0 space-y-5">
+                  <TabsContent value="opportunities" forceMount={visitadas.has("opportunities") || undefined} className="mt-0 space-y-5 data-[state=inactive]:hidden">
                     {pagina === "resumo" && <>{isConsolidado && <CarteiraNaSecao secao="opportunities" />}
                     <JuniorActionBanner abaId="opportunities" dados={dadosJunior} />
                     <MlAoVivo secao="oportunidades" custId={sellerCustIdMap[selectedSeller]} />
@@ -718,20 +718,20 @@ const Index = () => {
                     {pagina === "cofinanciadas" && <CampanhasCofinanciadasPanel items={eligibilityItems || []} />}
                     {pagina === "promocoes" && <PromocoesResultados key={selectedSeller} custId={sellerCustIdMap[selectedSeller]} />}
                   </TabsContent>
-                  <TabsContent value="reputation" className="mt-0 space-y-5">
+                  <TabsContent value="reputation" forceMount={visitadas.has("reputation") || undefined} className="mt-0 space-y-5 data-[state=inactive]:hidden">
                     {(pagina === "resumo" || pagina === "requisitos") && <PerfilReputacao seller={sellers.find(s => s.id === selectedSeller)} repLevel={[...displayKpis].sort((a,b) => b.date.localeCompare(a.date))[0]?.repLevel} requisitos={pagina === "requisitos"} kpi={[...displayKpis].sort((a,b) => b.date.localeCompare(a.date))[0]} />}
                     <EstudoReputacao sellerId={selectedSeller || undefined} custId={sellerCustIdMap[selectedSeller]} pagina={pagina} de={dateRange?.from ? formatDateString(dateRange.from) : undefined} ate={dateRange?.to ? formatDateString(dateRange.to) : undefined} />
                   </TabsContent>
-                  <TabsContent value="perguntas" className="mt-0 space-y-5">
+                  <TabsContent value="perguntas" forceMount={visitadas.has("perguntas") || undefined} className="mt-0 space-y-5 data-[state=inactive]:hidden">
                     <MlAoVivo secao="perguntas" custId={sellerCustIdMap[selectedSeller]} />
                     {!sellerCustIdMap[selectedSeller] && (
                       <p className="text-sm text-muted-foreground">Selecione uma loja conectada ao Mercado Livre para ver as perguntas.</p>
                     )}
                   </TabsContent>
-                  <TabsContent value="metas" className="mt-0">
+                  <TabsContent value="metas" forceMount={visitadas.has("metas") || undefined} className="mt-0 data-[state=inactive]:hidden">
                     <MetasPanel sellerId={selectedSeller} kpis={mensalSelecionado} />
                   </TabsContent>
-                  <TabsContent value="correlacoes" className="mt-0 space-y-5">
+                  <TabsContent value="correlacoes" forceMount={visitadas.has("correlacoes") || undefined} className="mt-0 space-y-5 data-[state=inactive]:hidden">
                     {pagina === "geral" && <><ResumoSinergiaCorrelacoes custId={sellerCustIdMap[selectedSeller]} /><CorrelacaoPanel kpis={displayKpis} /></>}
                     {pagina === "anuncios" && (selectedSeller ? <GuardaPermissao permissao="qualidade.visualizar"><MlAoVivo key={selectedSeller} secao="qualidade" custId={sellerCustIdMap[selectedSeller]} /></GuardaPermissao> : <p className="text-sm text-muted-foreground">Selecione uma loja para comparar seus anúncios.</p>)}
                     {pagina === "conteudo" && <div className="space-y-4">
@@ -745,12 +745,12 @@ const Index = () => {
                       </div>
                     </div>}
                   </TabsContent>
-                  <TabsContent value="alertas-riscos" className="mt-0">
+                  <TabsContent value="alertas-riscos" forceMount={visitadas.has("alertas-riscos") || undefined} className="mt-0 data-[state=inactive]:hidden">
                     {isConsolidado && <CarteiraNaSecao secao="alertas-riscos" />}
                     <SellerRiskPanel />
                   </TabsContent>
-                </motion.div>
-              </AnimatePresence></Suspense></GuardaPermissao>
+                </div>
+              </Suspense></GuardaPermissao>
                 </div>
               </div>
             </Tabs>}

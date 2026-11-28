@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import PainelSidebar from "@/components/dashboard/PainelSidebar";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 vi.mock("@/hooks/usePermissoes", () => ({ usePermissoes: () => ({ pode: () => true }) }));
@@ -11,9 +12,9 @@ beforeEach(() => { localStorage.clear(); track.mockClear(); window.__lovableEven
 afterEach(() => { cleanup(); delete window.__lovableEvents; });
 function mount(ativa = "reputation", subativa = "resumo", consultantAccess = true) {
   const select = vi.fn();
-  render(<MemoryRouter><TooltipProvider><PainelSidebar ativa={ativa} subativa={subativa}
+  render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><TooltipProvider><PainelSidebar ativa={ativa} subativa={subativa}
     consultantAccess={consultantAccess} sellerScope="single_store" onSubChange={select}
-    onChange={() => {}} mobileAberto={false} onMobileChange={() => {}} /></TooltipProvider></MemoryRouter>);
+    onChange={() => {}} mobileAberto={false} onMobileChange={() => {}} /></TooltipProvider></MemoryRouter></QueryClientProvider>);
   return select;
 }
 describe("tree analytics", () => {
