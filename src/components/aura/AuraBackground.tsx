@@ -137,8 +137,11 @@ const FS = `
   }
 `;
 
-// Resolução nativa (até 2x) para linhas contínuas, sem pixel.
-const RENDER_SCALE = typeof window !== "undefined" ? Math.min(2, window.devicePixelRatio || 1) : 1;
+// Resolução de 1x: em telas 2x o shader custava quatro vezes mais por quadro.
+const RENDER_SCALE = 1;
+// Depois da entrada, o fundo só se redesenha enquanto há movimento do cursor/rolagem.
+const OCIOSO_MS = 1500;
+const QUADRO_MIN_MS = 1000 / 30;
 const INTRO_MS = 3500;
 const easeInOutQuad = (t: number) =>
   t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; // GSAP power2.inOut
@@ -249,21 +252,48 @@ export function AuraBackground() {
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     };
 
+    let ultimaAtividade = performance.now();
+    let ultimoQuadro = 0;
+    let rodando = false;
+    const loop = (time: number) => {
+      const entrada = time - startTime < INTRO_MS;
+      const ativo = time - ultimaAtividade < OCIOSO_MS;
+      if (document.hidden || (!entrada && !ativo)) {
+        rodando = false;
+        return;
+      }
+      if (time - ultimoQuadro >= QUADRO_MIN_MS) {
+        ultimoQuadro = time;
+        draw(time);
+      }
+      frame = requestAnimationFrame(loop);
+    };
+    const acordar = () => {
+      ultimaAtividade = performance.now();
+      if (!rodando && !document.hidden) {
+        rodando = true;
+        frame = requestAnimationFrame(loop);
+      }
+    };
+    const onMove = (e: MouseEvent) => { onMouseMove(e); acordar(); };
+
     if (reduce) {
       draw(startTime + INTRO_MS);
     } else {
-      window.addEventListener("mousemove", onMouseMove);
-      const loop = (time: number) => {
-        draw(time);
-        frame = requestAnimationFrame(loop);
-      };
-      frame = requestAnimationFrame(loop);
+      window.addEventListener("mousemove", onMove, { passive: true });
+      window.addEventListener("scroll", acordar, { passive: true });
+      document.addEventListener("visibilitychange", acordar);
+      window.addEventListener("resize", acordar);
+      acordar();
     }
 
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("scroll", acordar);
+      document.removeEventListener("visibilitychange", acordar);
+      window.removeEventListener("resize", acordar);
       window.removeEventListener("resize", resize);
     };
   }, []);
