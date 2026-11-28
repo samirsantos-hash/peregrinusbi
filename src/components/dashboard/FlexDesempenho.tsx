@@ -13,11 +13,53 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useFiltroPainel, type FiltroPainel } from '@/lib/filtroPainel';
 
 const nomeMes = (mes: number) => new Date(Math.floor(mes / 100), mes % 100 - 1, 1).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' });
 const mesHoje = () => { const d = new Date(); return d.getUTCFullYear() * 100 + d.getUTCMonth() + 1; };
 
 export default function FlexDesempenho({ lojas }: { lojas: FlexLoja[] }) {
+  const filtro = useFiltroPainel();
+  return filtro?.sellerId ? <FlexPeriodo filtro={filtro} /> : <FlexHistorico lojas={lojas} />;
+}
+
+function FlexPeriodo({ filtro }: { filtro: FiltroPainel }) {
+  const q = useQuery({
+    queryKey: ['flex-periodo', filtro.sellerId, filtro.inicio, filtro.fim],
+    enabled: !!filtro.inicio && !!filtro.fim, staleTime: 120000,
+    queryFn: async () => {
+      const r = await fetchAllRows<{ data: string; tgmv_lc: number | null; tgmv_lc_flex: number | null }>((de, ate) => supabase.from('sellers_kpi_daily')
+        .select('data,tgmv_lc,tgmv_lc_flex').eq('seller_id', filtro.sellerId)
+        .gte('data', filtro.inicio ?? '').lte('data', filtro.fim ?? '').order('data').order('id').range(de, ate));
+      if (r.error) throw r.error;
+      return r.data;
+    },
+  });
+  const linhas = q.data ?? [];
+  const dias = filtro.inicio && filtro.fim ? Math.round((Date.parse(filtro.fim) - Date.parse(filtro.inicio)) / 864e5) + 1 : 0;
+  const medidas = linhas.filter(l => l.tgmv_lc_flex != null && Number.isFinite(Number(l.tgmv_lc_flex)));
+  const completo = dias > 0 && new Set(medidas.map(l => l.data)).size === dias;
+  const flex = completo ? medidas.reduce((s, l) => s + Number(l.tgmv_lc_flex), 0) : null;
+  const total = completo && linhas.every(l => l.tgmv_lc != null) ? linhas.reduce((s, l) => s + Number(l.tgmv_lc), 0) : null;
+  if (q.isLoading) return <Skeleton className="h-60 w-full" />;
+  if (q.isError) return <p role="alert" className="text-destructive">Não foi possível consultar o Flex neste período.</p>;
+  return <section aria-label="Desempenho Flex" className="space-y-5">
+    <h2 className="ds-titulo-bloco">Flex</h2>
+    <p className="ds-nota">{filtro.inicio?.split('-').reverse().join('/')} a {filtro.fim?.split('-').reverse().join('/')} · {medidas.length} de {dias} dias medidos na loja selecionada.</p>
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <KpiCard rotulo="Faturamento Flex" valor={flex == null ? 'Sem dado completo' : brl(flex, true)} referencia="Comparação anterior indisponível neste recorte" />
+      <KpiCard rotulo="Participação no faturamento" valor={flex != null && total != null && total > 0 ? pct(flex / total * 100, 2) : 'Sem dado'} referencia="Flex ÷ faturamento total da mesma loja e datas" />
+      <KpiCard rotulo="Unidades Flex" valor="Sem dado" referencia="Quantidade não confirmada no recorte diário" />
+    </div>
+    <div className="h-72 w-full"><ResponsiveContainer width="100%" height="100%"><BarChart data={linhas}>
+      <CartesianGrid vertical={false} stroke="hsl(var(--border))" /><XAxis dataKey="data" tickFormatter={d => String(d).slice(5).split('-').reverse().join('/')} /><YAxis tickFormatter={v => num(v)} />
+      <Tooltip formatter={v => [brl(Number(v), true), 'Faturamento Flex']} /><Bar dataKey="tgmv_lc_flex" name="Faturamento Flex" fill="hsl(var(--primary))" maxBarSize={20} isAnimationActive={false} />
+    </BarChart></ResponsiveContainer></div>
+    {!completo && <p className="ds-nota">Cobertura incompleta; o total não foi substituído por outro mês nem por zero.</p>}
+  </section>;
+}
+
+function FlexHistorico({ lojas }: { lojas: FlexLoja[] }) {
   const [escopo, setEscopo] = useState('capital');
   const [mes, setMes] = useState(() => mesAnterior(mesHoje()));
   const [busca, setBusca] = useState('');

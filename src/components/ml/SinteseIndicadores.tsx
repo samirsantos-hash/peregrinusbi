@@ -14,7 +14,7 @@ export default function SinteseIndicadores({ custId, atual, anterior, periodo, a
   const linhas = [leitura('Faturamento pago', atual.faturamento, anterior.faturamento), leitura('Pedidos pagos', atual.pedidos, anterior.pedidos), leitura('Ticket médio', atual.ticket, anterior.ticket), leitura('Unidades vendidas', atual.unidades, anterior.unidades)];
   return <section aria-label="Resumo dos indicadores" className="noite-vidro min-w-0 rounded-xl border border-border bg-card p-5">
     <h3 className="text-sm font-semibold text-foreground">Resumo dos indicadores</h3>
-    <p className="mt-2 text-xs text-muted-foreground">No período analisado, em comparação aos 30 dias anteriores:</p>
+    <p className="mt-2 text-xs text-muted-foreground">No período analisado, em comparação ao período anterior de mesma duração:</p>
     <ul className="mt-3 space-y-2 text-sm leading-5 text-foreground">
       {linhas.map(l => <li key={l}>{l}</li>)}
       <li>{ads.isLoading ? 'Investimento em Ads: consultando.' : ads.atual && !ads.comparavel ? `Investimento em Ads: ${brl(ads.atual.investimento)} · ${notaCoberturaAds(ads.atual)}. Sem base completa para comparação.` : leitura('Investimento em Ads', ads.atual?.investimento ?? null, ads.anterior?.investimento ?? null)}</li>

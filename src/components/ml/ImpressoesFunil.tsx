@@ -23,7 +23,7 @@ export default function ImpressoesFunil({ custId, atual, anterior }: { custId: s
     <h4 className="text-sm font-medium text-muted-foreground">Impressões de publicidade</h4>
     {q.isLoading ? <Skeleton className="mt-2 h-8 w-32" /> : <div className="mt-2 flex flex-wrap items-center gap-3"><p className="text-2xl font-semibold tabular-nums">{a.total == null || q.isError ? 'Sem dado' : num(a.total)}</p><DeltaCapsula delta={delta} /></div>}
     <p className="mt-2 text-xs text-muted-foreground">Product Ads · {a.cobertura}/{a.dias} dias medidos{a.cobertura < a.dias ? ' · período parcial' : ''}</p>
-    <p className="mt-1 text-xs text-muted-foreground">{comparavel ? 'Comparação com os 30 dias anteriores.' : 'Comparação anterior indisponível sem cobertura completa.'} Impressões de Ads não são as impressões totais da loja nem visitas.</p>
+    <p className="mt-1 text-xs text-muted-foreground">{comparavel ? `Comparação com os ${anterior.length} dias anteriores.` : 'Comparação anterior indisponível sem cobertura completa.'} Impressões de Ads não são as impressões totais da loja nem visitas.</p>
     {q.isError && <p role="alert" className="mt-2 text-xs text-destructive">Leitura de impressões indisponível.</p>}
   </section>;
 }

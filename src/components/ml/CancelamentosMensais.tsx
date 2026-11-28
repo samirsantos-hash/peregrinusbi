@@ -7,8 +7,16 @@ import { brl, num, pctFracao } from '@/lib/format';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { RefreshCw, XCircle, Info } from 'lucide-react';
+import { useFiltroPainel } from '@/lib/filtroPainel';
 
 export default function CancelamentosMensais({ custId, de, ate }: { custId?: string; de?: string; ate?: string }) {
+  const filtro = useFiltroPainel();
+  const inicio = filtro?.inicio;
+  const fim = filtro?.fim;
+  const selecionado = !!inicio && !!fim;
+  const dias = selecionado ? Math.round((Date.parse(fim) - Date.parse(inicio)) / 864e5) + 1 : 0;
+  const anteriorInicio = inicio && dias ? new Date(Date.parse(inicio) - dias * 864e5).toISOString().slice(0, 10) : undefined;
+  const anteriorFim = inicio ? new Date(Date.parse(inicio) - 864e5).toISOString().slice(0, 10) : undefined;
   const meses = useMemo(() => mesesDoPeriodo(de, ate), [de, ate]);
   const [escolhido, setEscolhido] = useState('');
   const mes = meses.includes(escolhido) ? escolhido : meses[0];
@@ -18,23 +26,26 @@ export default function CancelamentosMensais({ custId, de, ate }: { custId?: str
       if (error) throw error;
       return Boolean(data?.length);
     } });
-  const atual = useQuery({ queryKey: ['ml-cancelamentos-mensais', custId, mes], enabled: !!custId && !!mes && conexao.data === true, staleTime: 5 * 60_000, retry: false,
-    queryFn: () => chamarFuncaoMl<CancelamentoMensal>('ml-analise-loja', { cust_id: custId, modo: 'cancelamentosMensais', mes }) });
+  const atual = useQuery({ queryKey: ['ml-cancelamentos-mensais', custId, mes, inicio, fim], enabled: !!custId && !!mes && conexao.data === true && (!filtro || selecionado), staleTime: 5 * 60_000, retry: false,
+    queryFn: () => chamarFuncaoMl<CancelamentoMensal>('ml-analise-loja', { cust_id: custId, modo: 'cancelamentosMensais', ...(selecionado ? { inicio, fim } : { mes }) }) });
   const anteriorMes = mes ? mesAnterior(mes) : undefined;
-  const anterior = useQuery({ queryKey: ['ml-cancelamentos-mensais', custId, anteriorMes], enabled: !!custId && !!anteriorMes && !!atual.data, staleTime: 5 * 60_000, retry: false,
-    queryFn: () => chamarFuncaoMl<CancelamentoMensal>('ml-analise-loja', { cust_id: custId, modo: 'cancelamentosMensais', mes: anteriorMes }) });
+  const anterior = useQuery({ queryKey: ['ml-cancelamentos-mensais', custId, anteriorMes, anteriorInicio, anteriorFim], enabled: !!custId && !!anteriorMes && !!atual.data, staleTime: 5 * 60_000, retry: false,
+    queryFn: () => chamarFuncaoMl<CancelamentoMensal>('ml-analise-loja', { cust_id: custId, modo: 'cancelamentosMensais', ...(selecionado ? { inicio: anteriorInicio, fim: anteriorFim } : { mes: anteriorMes }) }) });
   const r = atual.data;
-  const comparacao = r && anterior.data ? compararCancelamentos(r, anterior.data) : null;
+  const comparacao = r && anterior.data ? selecionado
+    ? r.coberturaCompleta && anterior.data.coberturaCompleta && r.valorCancelado != null && anterior.data.valorCancelado != null
+      ? { valorAnterior: anterior.data.valorCancelado, dias, variacao: anterior.data.valorCancelado > 0 ? r.valorCancelado / anterior.data.valorCancelado - 1 : null } : null
+    : compararCancelamentos(r, anterior.data) : null;
   const rotuloMes = (m: string) => `${m.slice(5, 7)}/${m.slice(0, 4)}`;
   const erro = atual.error ?? conexao.error;
   return <section aria-label="Cancelamentos reais por mês" className="resumo-cancelamentos liquid-card noite-vidro min-w-0 space-y-5 rounded-2xl border border-destructive/20 bg-destructive/[0.04] p-5 sm:p-6">
     <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/50 pb-4">
       <div>
         <h4 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider"><XCircle className="h-5 w-5 text-destructive" aria-hidden />Pedidos cancelados</h4>
-        {r && <p className="mt-1 text-xs text-muted-foreground">{r.periodo.inicio.split('-').reverse().join('/')} a {r.periodo.fim.split('-').reverse().join('/')} · {r.periodo.parcial ? 'mês parcial, até ontem' : 'mês completo'} · por criação do pedido e situação atual</p>}
+        {r && <p className="mt-1 text-xs text-muted-foreground">{r.periodo.inicio.split('-').reverse().join('/')} a {r.periodo.fim.split('-').reverse().join('/')} · {selecionado ? 'período selecionado' : r.periodo.parcial ? 'mês parcial, até ontem' : 'mês completo'} · por criação do pedido e situação atual</p>}
       </div>
       <div className="flex items-center gap-2">
-        {mes && <Select value={mes} onValueChange={setEscolhido}><SelectTrigger aria-label="Mês dos cancelamentos" className="w-32"><SelectValue /></SelectTrigger>
+        {!filtro && mes && <Select value={mes} onValueChange={setEscolhido}><SelectTrigger aria-label="Mês dos cancelamentos" className="w-32"><SelectValue /></SelectTrigger>
           <SelectContent>{meses.map(m => <SelectItem key={m} value={m}>{rotuloMes(m)}</SelectItem>)}</SelectContent></Select>}
         <Button variant="ghost" size="icon" aria-label="Atualizar cancelamentos" title="Atualizar cancelamentos" disabled={atual.isFetching || conexao.isFetching} onClick={() => { void conexao.refetch(); if (conexao.data) { void atual.refetch(); void anterior.refetch(); } }}><RefreshCw className="h-4 w-4" /></Button>
       </div>

@@ -16,6 +16,7 @@ import { lerRespostaAnuncios, validarPeriodoResposta } from './respostaAnuncios.
 import { lerExperienciaAnuncios } from './experienciaAnuncios.ts';
 import { experienciaPedidos } from './experienciaPedidos.ts';
 import { lerVendasHoje } from './vendasHoje.ts';
+import { periodoSelecionado } from './periodoSelecionado.ts';
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -26,6 +27,11 @@ Deno.serve(async req => {
   const body = z.object({ cust_id: z.string().regex(/^\d+$/), inicio: z.string().optional(), fim: z.string().optional(), item_ids: z.array(z.string().regex(/^MLB\d+$/)).min(1).max(20).optional(), offset: z.number().int().min(0).max(20000).optional(), modo: z.enum(['resumo', 'full', 'vendas7d', 'vendas30d', 'campanhasDiagnostico', 'cancelamentosMensais', 'curvaABC', 'participacaoPromocoes', 'diagnosticoConstrucao', 'diagnosticoResposta', 'diagnosticoExperiencia', 'hoje']), dias: z.union([z.literal(7), z.literal(30)]).optional(), anterior: z.boolean().optional(), mes: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional() }).safeParse(await req.json().catch(() => null));
   if (!body.success) return json({ error: 'Informe loja e análise válidas.' }, 400);
   const { cust_id, modo } = body.data;
+  let selecionado: ReturnType<typeof periodoSelecionado>;
+  if (['resumo', 'cancelamentosMensais', 'vendas7d', 'vendas30d'].includes(modo)) {
+    try { selecionado = periodoSelecionado(body.data.inicio, body.data.fim); }
+    catch (e) { return json({ error: e instanceof Error ? e.message : 'Período inválido.' }, 400); }
+  }
   if (['diagnosticoConstrucao', 'diagnosticoResposta', 'diagnosticoExperiencia'].includes(modo) && (!body.data.item_ids?.length || new Set(body.data.item_ids).size !== body.data.item_ids.length)) return json({ error: 'Informe de 1 a 20 anúncios distintos.' }, 400);
   if (modo === 'diagnosticoResposta' || modo === 'diagnosticoExperiencia') {
     try { validarPeriodoResposta(body.data.inicio ?? '', body.data.fim ?? ''); }
@@ -33,7 +39,7 @@ Deno.serve(async req => {
   }
   let mensal: ReturnType<typeof janelaMensal> | undefined;
   if (modo === 'cancelamentosMensais') {
-    try { mensal = janelaMensal(body.data.mes ?? ''); }
+    try { mensal = selecionado ? { ...selecionado.periodo, mes: selecionado.periodo.inicio.slice(0, 7), parcial: false } : janelaMensal(body.data.mes ?? ''); }
     catch (e) { return json({ error: e instanceof Error ? e.message : 'Informe um mês válido.' }, 400); }
   }
   const negado = await exigirPermissao(req, ['curvaABC', 'diagnosticoConstrucao', 'diagnosticoResposta', 'diagnosticoExperiencia'].includes(modo) ? 'correlacoes.visualizar' : modo === 'full' ? 'full.visualizar' : ['campanhasDiagnostico', 'participacaoPromocoes'].includes(modo) ? 'promocoes.visualizar' : ['resumo.visualizar', 'reputacao.visualizar', 'publicidade.visualizar', 'correlacoes.visualizar']); if (negado) return negado;
@@ -66,7 +72,8 @@ Deno.serve(async req => {
     const dias = modo === 'curvaABC' ? body.data.dias ?? 30 : modo === 'vendas7d' ? 7 : 30;
     // curvaABC anterior: same-length window immediately before the current one.
     const base = modo === 'curvaABC' && body.data.anterior ? new Date(Date.now() - dias * 864e5) : new Date();
-    const periodo = mensal ?? janelaAnalise(base, dias), completo = mensal ?? janelaAnalise(base, modo === 'resumo' ? 60 : dias);
+    const periodo = mensal ?? selecionado?.periodo ?? janelaAnalise(base, dias);
+    const completo = mensal ?? (selecionado ? { inicio: modo === 'resumo' ? selecionado.anterior.inicio : selecionado.periodo.inicio, fim: selecionado.periodo.fim } : janelaAnalise(base, modo === 'resumo' ? 60 : dias));
     const orders: any[] = [];
     const MAX = 10000;
     // Read a one-day envelope for monthly timezone boundaries, then bound in UTC.
@@ -146,13 +153,13 @@ Deno.serve(async req => {
     for (let i = 0; i < offsets.length; i += concorrencia) {
       const pages = await Promise.all(offsets.slice(i, i + concorrencia).map(o => get(url(o))));
       for (const p of pages) {
-        if (!Array.isArray(p.results) || ((mensal || modo === 'curvaABC') && p.paging?.total !== total)) throw new Error('Cobertura de pedidos não confirmada.');
+        if (!Array.isArray(p.results) || p.paging?.total !== total) throw new Error('Cobertura de pedidos não confirmada.');
         orders.push(...p.results);
       }
     }
     const unicos = new Map(orders.map(o => [o.id, o]));
     orders.length = 0; orders.push(...unicos.values());
-    if (orders.length < total) return json({ error: 'Não foi possível ler todos os pedidos do período; análise suspensa para não apresentar totais parciais.' }, 422);
+    if (orders.length !== total || orders.some(o => String(o.seller?.id) !== cust_id)) return json({ error: 'Não foi possível confirmar todos os pedidos da loja e do período; análise suspensa para não apresentar totais parciais.' }, 422);
     if (modo === 'curvaABC') {
       if (orders.length !== total) throw new Error('Cobertura de pedidos não confirmada.');
       const vendidos = agregarPedidosAbc(orders, cust_id, periodo.inicio, periodo.fim);

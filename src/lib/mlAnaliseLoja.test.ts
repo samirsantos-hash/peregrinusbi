@@ -1,6 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { anexarVisitas, janelaAnalise, projetarPedidos } from '../../supabase/functions/_shared/mlAnaliseLoja';
 describe('Leitura limpa da loja', () => {
+  it('classifica pedidos pela data UTC selecionada mesmo quando o pedido traz outro fuso', () => {
+    const r = projetarPedidos([{ id: 1, date_created: '2026-11-20T23:30:00-03:00', status: 'paid', order_items: [{ item: { id: 'MLB1' }, quantity: 1, unit_price: 50 }] }], '2026-11-21', '2026-11-21');
+    expect(r.faturamento).toBe(50);
+    expect(r.serie[0].data).toBe('2026-11-21');
+  });
   it('usa 30 dias UTC completos sem hoje', () => {
     expect(janelaAnalise(new Date('2026-10-26T16:28:00Z'))).toEqual({ inicio: '2026-09-26', fim: '2026-10-25' });
   });

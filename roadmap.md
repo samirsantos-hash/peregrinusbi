@@ -1,5 +1,10 @@
 # Roadmap
 
+## Loja e período em todos os campos — 28/11
+- [x] Preservar a seleção confirmada em Ir e impedir reinicialização pelo cabeçalho; presets consultam os limites da própria loja antes de confirmar.
+- [x] Compartilhar datas nos resumos conectados, Ads, cancelamentos e produtos; filtrar os indicadores históricos e Flex, sem substituir ausência por outro período. Estados atuais e modelos de janela própria permanecem identificados, sem histórico inventado.
+- [x] 138 testes aprovados e compilação OK. Sessão real no celular: Londrina, 7D 20–26/11 (R$26.723) e 15D 12–26/11 (R$58.165,60), respostas 200 e datas idênticas às confirmadas; capturas conferidas. Troca de loja coberta nos testes, mas simulação no computador não concluiu a segunda seleção. k6: 28.560 requisições/zero falhas, somente entrega pública. Interface sem publicação; funções de leitura atualizadas.
+
 ## Abertura e navegação mais rápidas — 28/11
 - [x] Medir abertura autenticada: primeira leitura 15,41s/68 buscas; servidor sem saturação (61% memória, 19/60 conexões). Não redimensionado.
 - [x] Carregar páginas e análises sob demanda; sessão única; mesma lista de lojas compartilhada; consultas recentes reaproveitadas, permissões ainda relidas a cada montagem e a cada 30s.

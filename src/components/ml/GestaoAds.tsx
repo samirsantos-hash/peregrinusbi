@@ -13,6 +13,7 @@ import { fetchAllRows } from "@/lib/fetchAllRows";
 import { useAnaliseMl } from "@/hooks/useAnaliseMl";
 import CampanhaGrafico, { type LinhaDiaCampanha } from "@/components/ml/ads/CampanhaGrafico";
 import { destinoAcesso } from '@/config/arvoreAcessos';
+import { useFiltroPainel } from '@/lib/filtroPainel';
 
 type Campanha = {
   id: string;
@@ -55,18 +56,21 @@ const periodoBr = (inicio?: string, fim?: string, dias?: number) =>
  * Macro → Micro: big numbers da conta → lista de campanhas.
  */
 export default function GestaoAds({ custId }: { custId: string }) {
-  const [dias, setDias] = useState<(typeof DIAS)[number]>(30);
+  const filtro = useFiltroPainel();
+  const [diasLocais, setDias] = useState<(typeof DIAS)[number]>(30);
+  const dias = filtro?.inicio && filtro.fim ? Math.round((Date.parse(filtro.fim) - Date.parse(filtro.inicio)) / 864e5) + 1 : diasLocais;
   const [status, setStatus] = useState<"todas" | "active" | "paused">("todas");
   const navigate = useNavigate();
   const { user } = useAuth();
   const souConsultor = useSouConsultor(user?.id);
 
   const { data, error, isFetching, refetch } = useQuery({
-    queryKey: ["ml-gestao-ads", custId, dias],
+    queryKey: ["ml-gestao-ads", custId, dias, filtro?.inicio, filtro?.fim],
+    enabled: !filtro || (!!filtro.inicio && !!filtro.fim),
     staleTime: 5 * 60_000,
     retry: false,
     queryFn: async () => {
-      const { data, error } = await supabase.functions.invoke("ml-gestao-ads", { body: { cust_id: custId, dias } });
+      const { data, error } = await supabase.functions.invoke("ml-gestao-ads", { body: { cust_id: custId, ...(filtro ? { de: filtro.inicio, ate: filtro.fim } : { dias }) } });
       let msg = data?.error as string | undefined;
       if (error && !msg) {
         try {
@@ -107,25 +111,25 @@ export default function GestaoAds({ custId }: { custId: string }) {
       };
     },
   });
-  const faturamento30d = vendasTema?.fat ?? null;
+  const analise = useAnaliseMl<{ atual: { faturamento: number }; anterior: { faturamento: number } }>(custId, "resumo");
+  const faturamento30d = filtro ? analise.data?.atual.faturamento ?? null : vendasTema?.fat ?? null;
   const accountId = vendasTema?.accountId ?? null;
 
   /** Série diária gravada por campanha: período anterior de mesma duração e gráfico da campanha. */
   const { data: diario } = useQuery({
-    queryKey: ["ml-ads-diario", accountId, dias],
+    queryKey: ["ml-ads-diario", accountId, dias, filtro?.inicio, filtro?.fim],
     enabled: !!accountId,
     staleTime: 5 * 60_000,
     queryFn: async () => {
-      const desde = new Date(Date.now() - (2 * dias + 2) * 86_400_000).toISOString().slice(0, 10);
+      const desde = filtro?.inicio ? new Date(Date.parse(filtro.inicio) - dias * 864e5).toISOString().slice(0, 10) : new Date(Date.now() - (2 * dias + 2) * 86_400_000).toISOString().slice(0, 10);
       const r = await fetchAllRows<LinhaDiaCampanha>((de, ate) => (supabase as any).from("ml_ads_metrics_daily")
         .select("campaign_id, dia, cost, total_amount, clicks, prints, units_quantity")
-        .eq("account_id", accountId).eq("nivel", "campanha").gte("dia", desde)
+        .eq("account_id", accountId).eq("nivel", "campanha").gte("dia", desde).lte("dia", filtro?.fim ?? new Date().toISOString().slice(0, 10))
         .order("dia").order("campaign_id").range(de, ate));
       if (r.error) throw r.error;
       return r.data;
     },
   });
-  const analise = useAnaliseMl<{ atual: { faturamento: number }; anterior: { faturamento: number } }>(dias === 30 ? custId : undefined, "resumo");
   const [visao, setVisao] = useState<"resumo" | "campanhas">("resumo");
   const [selecionada, setSelecionada] = useState<string | null>(null);
 
@@ -146,7 +150,7 @@ export default function GestaoAds({ custId }: { custId: string }) {
   const tacosRef =
     faturamento30d == null
       ? "Sem faturamento 30d do ML — sincronize vendas"
-      : dias === 30
+      : filtro ? `Investimento ÷ faturamento da loja no período selecionado (${brl(faturamento30d)})` : dias === 30
         ? `Investimento ÷ faturamento ML 30d (${brl(faturamento30d)})`
         : `Investimento (${dias}d) ÷ faturamento ML 30d (${brl(faturamento30d)}) · janelas distintas`;
 
@@ -170,7 +174,7 @@ export default function GestaoAds({ custId }: { custId: string }) {
       cpc: rz(t.custo, t.cliques), ctr: rz(t.cliques, t.impressoes), tacos: fat ? rz(t.custo, fat) : null,
     });
     const fa = analise.data?.atual?.faturamento ?? null, fb = analise.data?.anterior?.faturamento ?? null;
-    return { atual: ind(a, dias === 30 ? fa : null), anterior: ind(b, dias === 30 ? fb : null), antIni, antFim };
+    return { atual: ind(a, filtro || dias === 30 ? fa : null), anterior: ind(b, filtro || dias === 30 ? fb : null), antIni, antFim };
   }, [diario, data?.periodo?.inicio, data?.periodo?.fim, dias, analise.data]);
   const dv = (k: "investimento" | "vendas" | "roas" | "acos" | "cpc" | "ctr" | "tacos") => {
     const x = comp?.atual[k], y = comp?.anterior[k];
@@ -187,7 +191,7 @@ export default function GestaoAds({ custId }: { custId: string }) {
           <p className="text-xs text-muted-foreground">Conta conectada · métricas ao vivo da API do Mercado Livre</p>
         </div>
         <div className="flex flex-wrap gap-1.5">
-          {DIAS.map((d) => (
+          {!filtro && DIAS.map((d) => (
             <Button
               key={d}
               size="sm"

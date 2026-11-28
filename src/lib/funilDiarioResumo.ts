@@ -3,12 +3,12 @@ const medido = (n: number | null | undefined): n is number => typeof n === 'numb
 export const receitaPorVisita = (receita: number, visitas: number | null) =>
   medido(receita) && medido(visitas) && visitas > 0 ? receita / visitas : null;
 
-export function funilDiarioResumo(atual: DiaFunil[], anterior: DiaFunil[]) {
+export function funilDiarioResumo(atual: DiaFunil[], anterior: DiaFunil[], dias = 30) {
   const pares = new Map(anterior.map(d => [d.data, d]));
   const conversao = (d?: DiaFunil) => d && medido(d.visitas) && d.visitas > 0 && medido(d.pedidos) ? d.pedidos / d.visitas * 100 : null;
   return atual.map(d => {
     const dataAnterior = new Date(`${d.data}T00:00:00Z`);
-    dataAnterior.setUTCDate(dataAnterior.getUTCDate() - 30);
+    dataAnterior.setUTCDate(dataAnterior.getUTCDate() - dias);
     const p = pares.get(dataAnterior.toISOString().slice(0, 10));
     const visitas = medido(d.visitas) ? d.visitas : null;
     const taxa = conversao(d), taxaAnterior = conversao(p);

@@ -1,4 +1,6 @@
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { motion } from "framer-motion";
 import { useSoundFeedback } from "@/hooks/useSoundFeedback";
 import { Button } from "@/components/ui/button";
@@ -102,19 +104,18 @@ const DashboardHeader = ({
   const [pSeller, setPSeller] = useState(selectedSeller);
   useEffect(() => setPSeller(selectedSeller), [selectedSeller]);
   const [pRange, setPRange] = useState<DateRange | undefined>(dateRange);
-  useEffect(() => setPRange(dateRange), [dateRange]);
   const [pPeriod, setPPeriod] = useState<string | null>(null);
+  useEffect(() => { if (pPeriod === null) setPRange(dateRange); }, [dateRange]);
   const chaveRange = (r?: DateRange) => (r?.from ? fmtISO(r.from) + (r.to ? fmtISO(r.to) : "") : "");
   const pendente = pSeller !== selectedSeller || pPeriod !== null || chaveRange(pRange) !== chaveRange(dateRange);
   const ir = () => {
     playClick();
-    // A escolha do usuário vale mais que a abertura automática no período completo.
-    initialized.current = true;
     // Loja primeiro: a troca de loja zera o intervalo; o período escolhido é aplicado depois.
     const trocouLoja = pSeller !== selectedSeller;
     if (trocouLoja) onSellerChange(pSeller);
     if (pPeriod !== null) { setActivePeriod(pPeriod); onPeriodChange?.(pPeriod); }
-    if (pPeriod?.startsWith("custom") || (pPeriod === null && (trocouLoja || chaveRange(pRange) !== chaveRange(dateRange)))) onDateRangeChange(pRange);
+    // Commit the exact dates shown in the selector, including numeric presets.
+    onDateRangeChange(pRange);
     setPPeriod(null);
   };
   const [copiedField, setCopiedField] = useState<"nickname" | "custId" | null>(null);
@@ -122,8 +123,21 @@ const DashboardHeader = ({
   const { playClick } = useSoundFeedback();
   const { enabled: juniorMode, toggle: toggleJunior } = useJuniorMode();
 
-  // Anchor date = max date in the FULL (unfiltered) dataset
-  const baseCal = calendarKpis && calendarKpis.length > 0 ? calendarKpis : allKpis;
+  // Pending store presets must not borrow the previous store's calendar anchor.
+  const outraLoja = !!pSeller && pSeller !== selectedSeller;
+  const calendarioLoja = useQuery({
+    queryKey: ['calendario-loja-pendente', pSeller],
+    enabled: outraLoja && sellers.some(s => s.id === pSeller), staleTime: 60000,
+    queryFn: async () => {
+      const [min, max] = await Promise.all([
+        supabase.from('sellers_kpi_daily').select('data').eq('seller_id', pSeller).order('data').limit(1),
+        supabase.from('sellers_kpi_daily').select('data').eq('seller_id', pSeller).order('data', { ascending: false }).limit(1),
+      ]);
+      if (min.error || max.error) throw min.error ?? max.error;
+      return [...(min.data ?? []), ...(max.data ?? [])].map(d => ({ date: d.data }));
+    },
+  });
+  const baseCal = outraLoja ? calendarioLoja.data ?? [] : calendarKpis && calendarKpis.length > 0 ? calendarKpis : allKpis;
   const { anchorDate, minDate, availableDays } = useMemo(() => {
     const dates = baseCal.map((k: any) => k.date).filter(Boolean).sort();
     if (dates.length === 0) {
@@ -204,7 +218,7 @@ const DashboardHeader = ({
     const to = fmtISO(pRange.to ?? pRange.from);
     const datas = new Set<string>();
     let registros = 0;
-    for (const k of allKpis as any[]) {
+    for (const k of (pSeller === selectedSeller ? allKpis : []) as any[]) {
       const d = k?.date ? String(k.date).slice(0, 10) : "";
       if (d && d >= from && d <= to) {
         registros++;
@@ -212,16 +226,13 @@ const DashboardHeader = ({
       }
     }
     return { registros, dias: datas.size, vazio: registros === 0 };
-  }, [allKpis, pRange, diasComDado]);
+  }, [allKpis, pRange, diasComDado, pSeller, selectedSeller]);
 
   const aplicarIntervalo = (range: DateRange | undefined) => {
     setPRange(range);
     if (!range?.from) return;
-    const from = range.from;
-    const to = range.to ?? range.from;
-    const span = differenceInDays(to, from) + 1;
-    // Intervalos curtos usam a base diária (quando existe); longos usam a mensal.
-    const key = dailyDisponivel && span <= 92 ? "custom-diario" : "custom";
+    // A pending store selection already determines the daily basis.
+    const key = pSeller ? "custom-diario" : "custom";
     setPPeriod(key);
   };
 
@@ -229,13 +240,13 @@ const DashboardHeader = ({
     { label: "7D", key: "7", dias: 7 },
     { label: "15D", key: "15", dias: 15 },
     { label: "30D", key: "30", dias: 30 },
-    { label: "90D", key: "custom-diario", dias: 90 },
+    { label: "90D", key: "90", dias: 90 },
   ];
 
   const aplicarPreset = (p: { key: string; dias: number }) => {
     playClick();
     const from = subLocalDays(anchorDate, p.dias - 1);
-    const key = dailyDisponivel ? p.key : "custom";
+    const key = pSeller ? p.key : "custom";
     setPPeriod(key);
     setPRange({ from: from < minDate ? minDate : from, to: anchorDate });
     setCalOpen(false);
@@ -248,17 +259,7 @@ const DashboardHeader = ({
     return f === t ? f : `${f} — ${t}`;
   }, [pRange]);
 
-  // Abre no período completo disponível (uma única vez)
-  const initialized = useRef(false);
-  useEffect(() => {
-    if (initialized.current) return;
-    if (allKpis.length === 0) return;
-    initialized.current = true;
-    setActivePeriod("all");
-    onPeriodChange?.("all");
-    onDateRangeChange({ from: minDate, to: anchorDate });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allKpis, minDate, anchorDate]);
+  // The parent owns the committed interval; remounting must never reset it.
 
 
   return (
@@ -397,6 +398,7 @@ const DashboardHeader = ({
                     "panel-control min-h-10 justify-start gap-2 border-border bg-card font-normal text-xs",
                     auditoria.vazio && "border-destructive/50 text-destructive",
                   )}
+                  disabled={outraLoja && calendarioLoja.isLoading}
                   title="Selecionar período no calendário"
                 >
                   <CalendarIcon className="h-4 w-4 text-neon-blue" />
@@ -455,16 +457,18 @@ const DashboardHeader = ({
 
                 <div className="border-t border-border/50 px-3 py-2 text-[11px] text-muted-foreground space-y-0.5">
                   <div>
-                    Base disponível:{" "}
+                    {outraLoja ? 'Limites de datas disponíveis: ' : 'Base disponível: '}
                     <span className="text-foreground tnum">
                       {fmtBR(minDate)} — {fmtBR(anchorDate)}
                     </span>{" "}
-                    · <span className="tnum">{diasComDado.size}</span> data(s) com dado
+                    {!outraLoja && <>· <span className="tnum">{diasComDado.size}</span> data(s) com dado</>}
                   </div>
                   <div className={cn(auditoria.vazio && "text-destructive")}>
+                    {pSeller !== selectedSeller ? 'Cobertura detalhada ainda não consultada para esta loja.' : <>
                     Seleção atual: <span className="tnum">{auditoria.registros}</span> registro(s) em{" "}
                     <span className="tnum">{auditoria.dias}</span> data(s)
                     {auditoria.vazio && " — nenhum dado neste intervalo"}
+                    </>}
                   </div>
                   <div>Datas em azul possuem dado carregado para a loja selecionada.</div>
                 </div>

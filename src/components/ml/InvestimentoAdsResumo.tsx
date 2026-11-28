@@ -40,6 +40,7 @@ export function notaCoberturaAds(m: NonNullable<ReturnType<typeof metaInvestimen
 }
 
 export default function InvestimentoAdsResumo(props: Props) {
+  const dias = Math.round((Date.parse(props.periodo.fim) - Date.parse(props.periodo.inicio)) / 864e5) + 1;
   const { faturamento } = props;
   const { atual, anterior, comparavel, isLoading, error } = useInvestimentoAdsResumo(props);
   if (isLoading) return <>{[0, 1].map(i => <Skeleton key={i} className="h-[180px] w-full" />)}</>;
@@ -49,10 +50,10 @@ export default function InvestimentoAdsResumo(props: Props) {
   const cobertura = error ? 'Leitura de Ads indisponível.' : 'Sem investimento e faturamento medidos nas mesmas datas.';
   return <>
     <KpiVidro rotulo="Investimento em Ads" valor={atual ? `${num(atual.share, 2)}%` : 'Sem dado'}
-      delta={delta} deltaPontos melhorQuando="neutro" periodo="vs 30 dias anteriores"
+      delta={delta} deltaPontos melhorQuando="neutro" periodo={`vs ${dias} dias anteriores`}
       nota={atual ? <>{brl(atual.investimento)} investidos · meta interna 3%<br />{notaCoberturaAds(atual)}<br />{atual.parcial ? 'Percentual sobre o faturamento dos mesmos dias medidos.' : faixa?.tier ? `Atende investimento do Tier ${faixa.tier}` : 'Abaixo do requisito do Tier 3'}</> : <>Meta interna: 3% do faturamento<br />{cobertura}</>} />
     <KpiVidro rotulo="Atingimento da meta Ads" valor={atual ? `${num(atual.atingimento, 1)}%` : 'Sem dado'}
-      delta={metaDelta} deltaPontos melhorQuando="neutro" periodo="vs 30 dias anteriores"
+      delta={metaDelta} deltaPontos melhorQuando="neutro" periodo={`vs ${dias} dias anteriores`}
       nota={<>Meta de 3%{atual?.parcial ? ' nos dias medidos' : ''}: {atual ? brl(atual.meta) : Number.isFinite(faturamento) && faturamento > 0 ? brl(faturamento * 0.03) : 'Sem dado'}<br />{atual ? <>{notaCoberturaAds(atual)}<br />{atual.falta > 0 ? `Faltam ${brl(atual.falta)}${atual.parcial ? ' neste recorte' : ''}` : `Meta interna atingida${atual.parcial ? ' neste recorte' : ''}`}<br /></> : <>{cobertura}<br /></>}Tier 1 ≥ 2,5% · Tier 2 ≥ 1,25% · Tier 3 ≥ 0,5%<br />Somente requisito financeiro; não define o tier da loja.</>} />
   </>;
 }

@@ -61,6 +61,7 @@ import { useSellerRiskPanel } from "@/hooks/useSellerRiskPanel";
 import { sinalizarSelecaoCarregamento } from '@/components/chuva/selecaoCarregamento';
 import { useModoPainel } from '@/hooks/useModoPainel';
 import { paginaDidatica } from '@/config/arvoreAcessos';
+import { FiltroPainelContext, filtrarPeriodoLoja } from '@/lib/filtroPainel';
 
 const CarteiraNaSecao = lazy(() => import("@/components/carteira/deepdive/CarteiraNaSecao"));
 const MlAoVivo = lazy(() => import("@/components/ml/MlAoVivo"));
@@ -207,7 +208,7 @@ const Index = () => {
 
   const sellers = useMemo(() => {
     if (!sellersFetched) return [];
-    if (hasRealData) return dbSellers!.map((s) => ({
+    if (hasRealData && dbSellers) return dbSellers.map((s) => ({
       id: s.id,
       nickname: s.nickname,
       custId: s.custId,
@@ -361,7 +362,7 @@ const Index = () => {
   useEffect(() => {
     const chave = `${selectedSeller}|${granularity}|${minStr}|${anchorStr}|${activePeriod}`;
     const eraAuto = !!dateRange && ancoraAuto.current?.range === dateRange;
-    if (allKpis.length > 0 && (!dateRange || (eraAuto && ancoraAuto.current!.chave !== chave))) {
+    if (allKpis.length > 0 && (!dateRange || (eraAuto && ancoraAuto.current?.chave !== chave))) {
       // Mantém o período escolhido (7, 15, 30 dias) ao abrir ou trocar de loja.
       const n = Number(activePeriod);
       if (n > 0) {
@@ -378,24 +379,16 @@ const Index = () => {
   }, [allKpis, dateRange, minDate, anchorDate, minStr, anchorStr, activePeriod, selectedSeller, granularity]);
 
   // FILTERED kpis — used by all panels
+  const filtroPainel = useMemo(() => ({
+    sellerId: selectedSeller,
+    custId: sellers.find(s => s.id === selectedSeller)?.custId,
+    inicio: dateRange?.from ? formatDateString(dateRange.from) : undefined,
+    fim: dateRange?.from ? formatDateString(dateRange.to ?? dateRange.from) : undefined,
+  }), [selectedSeller, sellers, dateRange]);
+  const mensalSelecionado = useMemo(() => filtrarPeriodoLoja(allKpisMonthly, filtroPainel), [allKpisMonthly, filtroPainel]);
   const filteredKpis: any[] = useMemo(() => {
-    if (!dateRange?.from) return allKpis;
-
-    const fromStr = formatDateString(dateRange.from);
-    const toStr = formatDateString(dateRange.to || dateRange.from);
-
-    const filtered = allKpis.filter((k: any) => {
-      const dateStr = k.date;
-      return dateStr >= fromStr && dateStr <= toStr;
-    });
-
-    // Debug log for date range
-    console.log(
-      `[Filtro de Datas] Exibindo de ${fromStr} até ${toStr} — ${filtered.length} registros de ${allKpis.length} total`
-    );
-
-    return filtered;
-  }, [allKpis, dateRange]);
+    return filtrarPeriodoLoja(allKpis, filtroPainel);
+  }, [allKpis, filtroPainel]);
 
   // Apply aggregation: quarter filters show monthly data, "all" passes raw monthly data
   // (QuarterlyPerformanceChart handles its own quarterly aggregation internally)
@@ -409,11 +402,8 @@ const Index = () => {
 
   /** Resumo Growth: sempre grão diário no mesmo intervalo do calendário (evita S1 diário × S3/S4 mensal). */
   const resumoDiario: any[] = useMemo(() => {
-    if (!dateRange?.from) return allKpisDaily;
-    const from = formatDateString(dateRange.from);
-    const to = formatDateString(dateRange.to ?? dateRange.from);
-    return allKpisDaily.filter((k) => String(k.date).slice(0, 10) >= from && String(k.date).slice(0, 10) <= to);
-  }, [allKpisDaily, dateRange]);
+    return filtrarPeriodoLoja(allKpisDaily, filtroPainel);
+  }, [allKpisDaily, filtroPainel]);
 
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
@@ -477,6 +467,7 @@ const Index = () => {
   }, [dateRange]);
 
   return (
+    <FiltroPainelContext.Provider value={filtroPainel}>
     <div className="panel-workspace min-h-screen">
       <div className="panel-container relative z-10 max-w-[1760px] mx-auto px-3 sm:px-5 xl:px-6 py-4 sm:py-6 space-y-4">
         <motion.header initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="panel-topbar px-4 py-4 flex flex-wrap items-center justify-between gap-3">
@@ -548,7 +539,7 @@ const Index = () => {
               onRefresh={handleRefresh}
               isRefreshing={isRefreshing}
               onPeriodChange={handlePeriodChange}
-              dailyDisponivel={!isConsolidado && hasRealData && allKpisDaily.length > 0}
+              dailyDisponivel={!isConsolidado && hasRealData}
             />
             {didatico ? <div className="flex items-start gap-0 lg:gap-4 isolate">
               <div className="panel-content relative z-0 flex-1 min-w-0 space-y-4">
@@ -612,7 +603,7 @@ const Index = () => {
                     )}
                     <NovidadesPrompt />
                     <JuniorActionBanner abaId="efficiency" dados={dadosJunior} />
-                    {pagina === "geral" && selectedSeller && <PerfilReputacao seller={sellers.find(s => s.id === selectedSeller)} repLevel={[...allKpisMonthly].sort((a,b) => b.date.localeCompare(a.date))[0]?.repLevel} />}
+                    {pagina === "geral" && selectedSeller && <PerfilReputacao seller={sellers.find(s => s.id === selectedSeller)} repLevel={[...displayKpis].sort((a,b) => b.date.localeCompare(a.date))[0]?.repLevel} />}
                     <ResumoLojaApi pagina={pagina} custId={sellerCustIdMap[selectedSeller]} historico={
                       <>
                         {isConsolidado && <CarteiraNaSecao secao="efficiency" />}
@@ -657,7 +648,7 @@ const Index = () => {
                     {pagina === "produtos" && <FullProdutosApi key={selectedSeller} custId={sellerCustIdMap[selectedSeller]} />}
                   </TabsContent>
                   <TabsContent value="competitiveness" className="mt-0 space-y-5">
-                    {pagina === "carteira" ? <CarteiraNaSecao secao="competitiveness" /> : pagina === "concorrentes" ? <BuscaConcorrentes /> : <CompetitivenessPanel pagina={pagina} custId={selectedSeller ? sellerCustIdMap[selectedSeller] : undefined} kpis={displayKpis} monthlyKpis={allKpisMonthly} sellers={sellers.map(s => ({ id: s.id }))} sellerCustIdMap={sellerCustIdMap} listingsQuality={listingsQuality} dataGranularity={granularity} />}
+                    {pagina === "carteira" ? <CarteiraNaSecao secao="competitiveness" /> : pagina === "concorrentes" ? <BuscaConcorrentes /> : <CompetitivenessPanel pagina={pagina} custId={selectedSeller ? sellerCustIdMap[selectedSeller] : undefined} kpis={displayKpis} monthlyKpis={isDailyPeriod ? [] : mensalSelecionado} sellers={sellers.map(s => ({ id: s.id }))} sellerCustIdMap={sellerCustIdMap} listingsQuality={listingsQuality} dataGranularity={granularity} />}
                   </TabsContent>
                   <TabsContent value="publicidade" className="mt-0 space-y-5">
                     {isConsolidado ? <CarteiraNaSecao secao="publicidade" /> : <>
@@ -679,8 +670,8 @@ const Index = () => {
                   <TabsContent value="quality" className="mt-0 space-y-5">
                     <JuniorActionBanner abaId="quality" dados={dadosJunior} />
                     {(() => {
-                      const latest: any = [...(displayKpis.length ? displayKpis : allKpis)].sort((a: any, b: any) => b.date.localeCompare(a.date))[0] || {};
-                      const qd = qualidadeDerivada(allKpis as any[]);
+                      const latest: any = [...displayKpis].sort((a: any, b: any) => b.date.localeCompare(a.date))[0] || {};
+                      const qd = qualidadeDerivada(displayKpis as any[]);
                       return (
                         <>
                           {/* 1. Índice e indicadores */}
@@ -695,12 +686,12 @@ const Index = () => {
                             scoreCdp={latest.cdpTgmv > 0 ? 36 : 0}
                             pontuacaoIpi={latest.pontuacaoIpi || 0}
                             totalLiveListings={liveListingsCount || 0}
-                            diasRecentes={allKpisDaily as any[]}
+                            diasRecentes={resumoDiario as any[]}
                             pctFullPeriodo={Number(latest.pctFull) || 0}
                           />}
                           {/* 2. Evolução e diagnóstico */}
                           {pagina === "analise" && <div className="grid grid-cols-1 gap-5 items-stretch">
-                            <QualityIndexPanel kpis={displayKpis} campaign={currentCampaign} allKpis={allKpis} />
+                            <QualityIndexPanel kpis={displayKpis} campaign={currentCampaign} allKpis={displayKpis} />
                           </div>}
                           {/* 3. Ação por anúncio */}
                           {pagina === "anuncios" && <><MlAoVivo secao="qualidade" custId={sellerCustIdMap[selectedSeller]} />
@@ -728,7 +719,7 @@ const Index = () => {
                     {pagina === "promocoes" && <PromocoesResultados key={selectedSeller} custId={sellerCustIdMap[selectedSeller]} />}
                   </TabsContent>
                   <TabsContent value="reputation" className="mt-0 space-y-5">
-                    {(pagina === "resumo" || pagina === "requisitos") && <PerfilReputacao seller={sellers.find(s => s.id === selectedSeller)} repLevel={[...allKpisMonthly].sort((a,b) => b.date.localeCompare(a.date))[0]?.repLevel} requisitos={pagina === "requisitos"} kpi={[...allKpisMonthly].sort((a,b) => b.date.localeCompare(a.date))[0]} />}
+                    {(pagina === "resumo" || pagina === "requisitos") && <PerfilReputacao seller={sellers.find(s => s.id === selectedSeller)} repLevel={[...displayKpis].sort((a,b) => b.date.localeCompare(a.date))[0]?.repLevel} requisitos={pagina === "requisitos"} kpi={[...displayKpis].sort((a,b) => b.date.localeCompare(a.date))[0]} />}
                     <EstudoReputacao sellerId={selectedSeller || undefined} custId={sellerCustIdMap[selectedSeller]} pagina={pagina} de={dateRange?.from ? formatDateString(dateRange.from) : undefined} ate={dateRange?.to ? formatDateString(dateRange.to) : undefined} />
                   </TabsContent>
                   <TabsContent value="perguntas" className="mt-0 space-y-5">
@@ -738,7 +729,7 @@ const Index = () => {
                     )}
                   </TabsContent>
                   <TabsContent value="metas" className="mt-0">
-                    <MetasPanel sellerId={selectedSeller} kpis={allKpisMonthly} />
+                    <MetasPanel sellerId={selectedSeller} kpis={mensalSelecionado} />
                   </TabsContent>
                   <TabsContent value="correlacoes" className="mt-0 space-y-5">
                     {pagina === "geral" && <><ResumoSinergiaCorrelacoes custId={sellerCustIdMap[selectedSeller]} /><CorrelacaoPanel kpis={displayKpis} /></>}
@@ -767,6 +758,7 @@ const Index = () => {
         }
       </div>
     </div>
+    </FiltroPainelContext.Provider>
   );
 };
 

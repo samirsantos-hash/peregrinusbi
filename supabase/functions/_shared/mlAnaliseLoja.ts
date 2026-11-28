@@ -15,7 +15,9 @@ export function projetarPedidos(orders: any[], inicio: string, fim: string) {
   for (const o of orders) {
     if (seen.has(String(o.id))) continue;
     seen.add(String(o.id));
-    const dia = String(o.date_created ?? '').slice(0, 10), s = serie.get(dia);
+    const timestamp = Date.parse(String(o.date_created ?? ''));
+    if (!Number.isFinite(timestamp)) throw new Error('Data do pedido não confirmada.');
+    const dia = new Date(timestamp).toISOString().slice(0, 10), s = serie.get(dia);
     if (!s) continue;
     if (o.status === 'cancelled') { s.cancelados++; continue; }
     if (o.status !== 'paid') continue;
@@ -44,7 +46,7 @@ export function anexarVisitas<T extends { data: string }>(serie: T[], resultados
     const data = String(r.date ?? '').slice(0, 10);
     if (/^\d{4}-\d{2}-\d{2}$/.test(data)) map.set(data, r.total);
   }
-  const dias = serie.map(r => ({ ...r, visitas: map.has(r.data) ? map.get(r.data)! : null }));
+  const dias = serie.map(r => ({ ...r, visitas: map.get(r.data) ?? null }));
   const coberto = dias.length > 0 && dias.every(r => r.visitas != null);
   return { serie: dias, visitas: coberto ? dias.reduce((s, r) => s + (r.visitas ?? 0), 0) : null };
 }

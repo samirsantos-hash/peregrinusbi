@@ -19,7 +19,6 @@ type Total = { faturamento: number; pedidos: number; unidades: number; visitas: 
 type Resposta = { atual: Total; anterior: Total; periodo: { inicio: string; fim: string }; anteriorPeriodo: { inicio: string; fim: string }; consultadoEm: string };
 
 const br = (s: string) => s.split('-').reverse().join('/');
-const PERIODO_DELTA = 'vs 30 dias anteriores';
 
 /** Variação relativa (%) ou absoluta em p.p.; null quando não há base comparável. */
 const delta = (atual: number | null, ant: number | null, pontos = false) =>
@@ -78,6 +77,8 @@ export default function ResumoLojaApi({ custId, historico, pagina = "geral" }: {
   }
 
   const { atual: a, anterior: p, periodo } = q.data;
+  const dias = Math.round((Date.parse(periodo.fim) - Date.parse(periodo.inicio)) / 864e5) + 1;
+  const PERIODO_DELTA = `vs ${dias} dias anteriores`;
   const consulta = new Date(q.data.consultadoEm);
   const horaConsulta = consulta.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   const taxaCanc = a.taxaCancelamento;
@@ -89,7 +90,7 @@ export default function ResumoLojaApi({ custId, historico, pagina = "geral" }: {
         <div className="min-w-0 space-y-1">
           <h3 className="painel-noite-titulo">Resultado da loja · Mercado Livre</h3>
           <p className="text-xs leading-5 text-muted-foreground tabular-nums">
-            {br(periodo.inicio)} a {br(periodo.fim)} · 30 dias UTC completos · consulta {consulta.toLocaleDateString('pt-BR')}, {horaConsulta} · independente do calendário histórico
+            {br(periodo.inicio)} a {br(periodo.fim)} · {dias} dias UTC completos · consulta {consulta.toLocaleDateString('pt-BR')}, {horaConsulta}
           </p>
         </div>
         <Button

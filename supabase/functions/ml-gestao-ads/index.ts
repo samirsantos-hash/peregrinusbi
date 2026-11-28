@@ -32,10 +32,11 @@ Deno.serve(async (req) => {
   const token = await tokenAtual(db, account.id);
   if (!token?.access_token || Date.parse(token.expires_at) <= Date.now()) return json({ error: "Acesso da loja vencido; aguarde a renovação automática ou reconecte a loja em Integrações." }, 409);
   const [{ data: sa }, { data: perfil }] = await Promise.all([userClient.rpc("is_super_admin"), userClient.rpc("get_perfil")]);
-  const periodo = parsed.data.modo ? { inicio: parsed.data.de ?? '', fim: parsed.data.ate ?? '' } : adsPeriod(dias);
-  if (parsed.data.modo) {
+  const temDatas = parsed.data.de !== undefined || parsed.data.ate !== undefined;
+  const periodo = parsed.data.modo || temDatas ? { inicio: parsed.data.de ?? '', fim: parsed.data.ate ?? '' } : adsPeriod(dias);
+  if (parsed.data.modo || temDatas) {
     const inicio = Date.parse(`${periodo.inicio}T00:00:00Z`), fim = Date.parse(`${periodo.fim}T00:00:00Z`);
-    if (!Number.isFinite(inicio) || !Number.isFinite(fim) || fim < inicio || (fim - inicio) / 86400000 >= 90 || fim >= Date.parse(new Date().toISOString().slice(0, 10))) return json({ error: 'Selecione até 90 dias completos.' }, 400);
+    if (!Number.isFinite(inicio) || !Number.isFinite(fim) || new Date(inicio).toISOString().slice(0, 10) !== periodo.inicio || new Date(fim).toISOString().slice(0, 10) !== periodo.fim || fim < inicio || (fim - inicio) / 86400000 >= 90 || fim >= Date.parse(new Date().toISOString().slice(0, 10))) return json({ error: 'Selecione até 90 dias completos.' }, 400);
   }
   const base = { periodo, loja: account.nickname, pode_gerenciar: canManageAds(sa, perfil), atualizado_em: new Date().toISOString() };
   try {

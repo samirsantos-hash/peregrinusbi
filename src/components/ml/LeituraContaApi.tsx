@@ -12,6 +12,8 @@ import { fetchAllRows } from "@/lib/fetchAllRows";
 import { useContaMl } from "@/components/dashboard/RupturaApi";
 import SinergiaPublicidadeApi from "@/components/ml/SinergiaPublicidade";
 import { resumirQualidadeMl } from "@/lib/qualidadeResumoMl";
+import { useFiltroPainel } from '@/lib/filtroPainel';
+import { chamarFuncaoMl } from '@/lib/mlFuncoes';
 
 const NIVEL: Record<string, string> = { "5_green": "Verde", "4_light_green": "Verde-clara", "3_yellow": "Amarela", "2_orange": "Laranja", "1_red": "Vermelha" };
 const soDigitos = (s: string) => String(s).replace(/\D/g, "");
@@ -38,6 +40,8 @@ const Linha = ({ r, v, ruim }: { r: string; v: string; ruim?: boolean }) => (
 );
 
 export default function LeituraContaApi({ custId, faturamento30d, ticketDelta }: Props) {
+  const filtro = useFiltroPainel();
+  const dias = filtro?.inicio && filtro.fim ? Math.round((Date.parse(filtro.fim) - Date.parse(filtro.inicio)) / 864e5) + 1 : 30;
   const conta = useContaMl(custId);
   const accountId = conta.data ?? undefined;
 
@@ -85,6 +89,12 @@ export default function LeituraContaApi({ custId, faturamento30d, ticketDelta }:
       return data.itens as { id: string; unidades: number }[];
     },
   });
+  const adsSelecionados = useQuery({
+    queryKey: ['ml-gestao-ads', custId, dias, filtro?.inicio, filtro?.fim],
+    enabled: !!filtro?.inicio && !!filtro.fim,
+    staleTime: 300000, retry: false,
+    queryFn: () => chamarFuncaoMl<{ resumo: { investimento: number | null; vendas: number | null } | null }>('ml-gestao-ads', { cust_id: custId, de: filtro?.inicio, ate: filtro?.fim }),
+  });
 
   if (temas.isLoading || conta.isLoading) return <Skeleton className="h-56 w-full rounded-2xl" />;
   const d = (t: string) => temas.data?.[t]?.dados ?? null;
@@ -98,14 +108,16 @@ export default function LeituraContaApi({ custId, faturamento30d, ticketDelta }:
     ? comDesconto.reduce((s, a) => s + (1 - Number(a.preco) / Number(a.preco_original)), 0) / comDesconto.length : null;
 
   // Publicidade: totais ponderados do período.
-  const inv = ads?.investimento ?? null, vAds = ads?.vendas_ads ?? null;
+  const inv = filtro ? adsSelecionados.data?.resumo?.investimento ?? null : ads?.investimento ?? null;
+  const vAds = filtro ? adsSelecionados.data?.resumo?.vendas ?? null : ads?.vendas_ads ?? null;
   const roas = inv && vAds != null ? vAds / inv : null;
   const acos = vAds ? (inv ?? 0) / vAds : null;
   const tacos = inv != null && faturamento30d ? inv / faturamento30d : null;
   const ativas = (ads?.campanhas ?? []).filter((c: any) => c.status === "active").length;
 
   // Logística: participação por faturamento.
-  const mix = Object.entries((env?.mix ?? {}) as Record<string, { pedidos: number; faturamento: number }>).sort((a, b) => b[1].faturamento - a[1].faturamento);
+  // Undated shipping snapshots cannot be presented as the selected historical window.
+  const mix = Object.entries((filtro ? {} : env?.mix ?? {}) as Record<string, { pedidos: number; faturamento: number }>).sort((a, b) => b[1].faturamento - a[1].faturamento);
   const totMix = mix.reduce((s, [, v]) => s + v.faturamento, 0);
   const full = mix.find(([k]) => k === "fulfillment")?.[1].faturamento ?? 0;
   // "sem_info" = modalidade não informada pelo ML: fica fora da base do Full para não inventar 0%.
@@ -127,7 +139,7 @@ export default function LeituraContaApi({ custId, faturamento30d, ticketDelta }:
   // Breve leitura: frases só com números reais.
   const leitura: { t: string; ruim: boolean }[] = [];
   if (rep?.nivel) leitura.push({ t: `Reputação ${NIVEL[rep.nivel] ?? rep.nivel}${rep.reclamacoes > 0.02 ? `, reclamações em ${pctFracao(rep.reclamacoes, 2)} (acima de 2%)` : ""}.`, ruim: !String(rep.nivel).startsWith("5") || rep.reclamacoes > 0.02 });
-  if (ticketDelta != null) leitura.push({ t: `Ticket por pedido ${ticketDelta >= 0 ? "subiu" : "caiu"} ${num(Math.abs(ticketDelta), 1)}% vs 30 dias anteriores.`, ruim: ticketDelta < 0 });
+  if (ticketDelta != null) leitura.push({ t: `Ticket por pedido ${ticketDelta >= 0 ? "subiu" : "caiu"} ${num(Math.abs(ticketDelta), 1)}% vs ${dias} dias anteriores.`, ruim: ticketDelta < 0 });
   if (tacos != null) leitura.push({ t: `Publicidade consome ${pctFracao(tacos, 2)} do faturamento (TACOS)${roas != null ? ` com ROAS ${num(roas, 1)}x` : ""}.`, ruim: tacos > 0.1 });
   if (partFull != null) leitura.push({ t: `Full responde por ${pctFracao(partFull)} das vendas${partFull < META_FULL ? " — abaixo da meta de 40%" : ""}.`, ruim: partFull < META_FULL });
   if (vendas.data) leitura.push({ t: criticos.length ? `${num(criticos.length)} anúncio(s) com ruptura iminente de estoque.` : "Nenhum anúncio com ruptura iminente.", ruim: criticos.length > 0 });
@@ -151,7 +163,7 @@ export default function LeituraContaApi({ custId, faturamento30d, ticketDelta }:
       </div>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-        <Bloco icone={ShieldCheck} titulo="Reputação">
+        <Bloco icone={ShieldCheck} titulo="Reputação atual">
           {rep ? (<>
             <Linha r="Termômetro" v={NIVEL[rep.nivel] ?? "Sem dado"} ruim={!!rep.nivel && !String(rep.nivel).startsWith("5")} />
             <Linha r="Reclamações (meta < 2%)" v={pctFracao(rep.reclamacoes, 2)} ruim={rep.reclamacoes > 0.02} />
@@ -167,7 +179,7 @@ export default function LeituraContaApi({ custId, faturamento30d, ticketDelta }:
         </Bloco>
 
         <Bloco icone={Megaphone} titulo="Publicidade">
-          {ads ? (<>
+          {adsSelecionados.isLoading ? <Skeleton className="h-20 w-full" /> : (filtro ? adsSelecionados.data?.resumo : ads) ? (<>
             <Linha r="Investimento" v={brl(inv)} />
             <Linha r="Vendas por Ads" v={brl(vAds)} />
             <Linha r="ROAS" v={roas == null ? "Sem dado" : `${num(roas, 1)}x`} />
@@ -198,7 +210,7 @@ export default function LeituraContaApi({ custId, faturamento30d, ticketDelta }:
           </>) : <p className="text-sm text-muted-foreground">Sem dado</p>}
         </Bloco>
 
-        <Bloco icone={PackageX} titulo="Estoque · alerta de ruptura">
+        <Bloco icone={PackageX} titulo="Estoque atual · ruptura com base em 7 dias">
           {anuncios.isLoading || vendas.isLoading ? <Skeleton className="h-20 w-full" /> : !vendas.data || !anuncios.data ? (
             <p className="text-sm text-muted-foreground">Sem dado de vendas por anúncio agora.</p>
           ) : (<>
