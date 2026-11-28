@@ -54,3 +54,4 @@
 - Query cache: user-scoped IndexedDB aggregates, 24h, purged on logout/access change; restore before routes, no blocking revalidation; >1s reports `resposta_lenta`.
 - Every change runs `scripts/k6-publico.js` first (rules in docs/teste-carga-k6.md).
 - Client levels are checklist presets in src/lib/permissoes.ts; server RPCs still enforce.
+- Hot sorts need indexes; ML webhook events kept 30 days; repeat unread notices skipped (1 h).

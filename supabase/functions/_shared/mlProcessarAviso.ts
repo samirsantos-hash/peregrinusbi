@@ -113,7 +113,12 @@ export async function processarEvento(admin: Admin, eventId: string) {
   if (!topicoAceito(ev.topic) || ev.topic === "items" || ev.topic === "price_suggestion") return;
   const aviso = AVISO_POR_TOPICO[ev.topic];
   const { data: destinos } = await admin.rpc("ml_destinatarios_conta", { p_account_id: conta.id });
-  const linhas = (destinos ?? []).map((d: { user_id: string }) => ({
+  // Junta avisos repetidos: quem já tem aviso não lido do mesmo tipo e loja na última hora não recebe outro.
+  const desde = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  const { data: recentes } = await admin.from("notifications").select("user_id")
+    .eq("account_id", conta.id).eq("tipo", aviso.tipo).is("lida_em", null).gte("criado_em", desde);
+  const jaAvisados = new Set((recentes ?? []).map((r: { user_id: string }) => r.user_id));
+  const linhas = (destinos ?? []).filter((d: { user_id: string }) => !jaAvisados.has(d.user_id)).map((d: { user_id: string }) => ({
     user_id: d.user_id,
     account_id: conta.id,
     tipo: aviso.tipo,

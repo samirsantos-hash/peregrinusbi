@@ -225,6 +225,13 @@
       "when": 1794538614042,
       "tag": "0031_plano_carteira",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1795827953135,
+      "tag": "0032_acelerar_abertura_painel",
+      "breakpoints": true
     }
   ]
 }
