@@ -2,7 +2,7 @@ import { apagarPeriodosSalvos } from "@/lib/periodoSalvo";
 import { apagarPaletasAlquimia } from "@/lib/paletaAlquimia";
 import { limparCachePainel } from "@/lib/cachePainel";
 import { limparAcessoCompartilhado } from "@/hooks/useMyAccess";
-import { useState, useEffect } from "react";
+import { createContext, createElement, useContext, useState, useEffect, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { User, Session } from "@supabase/supabase-js";
 
@@ -37,7 +37,7 @@ function carregarPerfil(userId: string) {
   return promessa;
 }
 
-export function useAuth() {
+function useAuthState() {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
@@ -231,4 +231,18 @@ export function useAuth() {
 
 
   return { user, session, loading, isAdmin, isGerente, isGestorLoja, mustChangePassword, tempPasswordExpiresAt, signIn, signOut, updatePassword };
+}
+
+const AuthContext = createContext<ReturnType<typeof useAuthState> | undefined>(undefined);
+
+/** One subscription/profile/refresh loop for the whole app, not one per consumer. */
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const value = useAuthState();
+  return createElement(AuthContext.Provider, { value }, children);
+}
+
+export function useAuth() {
+  const value = useContext(AuthContext);
+  if (!value) throw new Error("useAuth requires AuthProvider");
+  return value;
 }

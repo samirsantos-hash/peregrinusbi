@@ -309,6 +309,8 @@ Todas com RLS ligada. Só as funções (service role) gravam; o usuário autenti
 
 ### RPCs
 
+**Resumos de carteira (28/11).** `indicadores_carteira(p_seller_ids)` mantém o contrato (data, seller_id, metrics, is_latest), com soma direta de volumes e média dos scores não nulos/não zero, sem expansão de cada registro em dezenas de pares JSON. `indicadores_diarios_resumo(p_seller_ids, p_inicio, p_fim)` é security-invoker, somente leitura, autenticado e RLS existente; até 31 dias inclusivos por janela e até 10.000 IDs. Retorna uma linha por loja com `totais`: linhas, gmv, itens, visitas, full, flex, ads, promo, clips, visMatch, visCheaper, visExpensive e contagens mGmv/mFull/mFlex/mAds/mPromo/mClips/mComp. Não inclui dias inexistentes, não completa cobertura com zeros nem mistura séries mensais. Cliente valida campos e pagina por seller_id; taxas e diagnósticos continuam nos cálculos existentes. As três janelas e os pedidos mensais são lidos em paralelo.
+
 | RPC | Tipo | Retorno |
 |---|---|---|
 | `ml_sou_consultor()` | definer | `boolean`: a pessoa é consultor |

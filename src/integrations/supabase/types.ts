@@ -4655,6 +4655,13 @@ export type Database = {
           visits: number
         }[]
       }
+      indicadores_diarios_resumo: {
+        Args: { p_fim: string; p_inicio: string; p_seller_ids: string[] }
+        Returns: {
+          seller_id: string
+          totais: Json
+        }[]
+      }
       indicadores_tendencias: {
         Args: { p_seller_ids: string[] }
         Returns: {

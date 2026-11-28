@@ -1,8 +1,6 @@
 import AguiaLogo from "@/components/aura/AguiaLogo";
 import MarcaEcom from "@/components/MarcaEcom";
-import CarteiraNaSecao from "@/components/carteira/deepdive/CarteiraNaSecao";
-import MlAoVivo from "@/components/ml/MlAoVivo";
-import { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef, lazy, Suspense } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -29,38 +27,19 @@ import SecaoHeader from "@/components/dashboard/SecaoHeader";
 import AvisoSemOperacao from "@/components/dashboard/AvisoSemOperacao";
 
 import GranularityToggle, { type Granularity } from "@/components/dashboard/GranularityToggle";
-import CompetitivenessPanel from "@/components/dashboard/CompetitivenessPanel";
-import BuscaConcorrentes from "@/components/dashboard/BuscaConcorrentes";
-import LogisticsPanel from "@/components/dashboard/LogisticsPanel";
-import FlexDesempenho from "@/components/dashboard/FlexDesempenho";
-import UpliftFullPanel from "@/components/seller/UpliftFullPanel";
-import StockoutRiskPanel from "@/components/dashboard/StockoutRiskPanel";
-import QualityRadarPanel from "@/components/dashboard/QualityRadarPanel";
-import CriticalListingsTable from "@/components/dashboard/CriticalListingsTable";
-import OpportunitiesPanel from "@/components/dashboard/OpportunitiesPanel";
-import CampanhasDesempenho from "@/components/dashboard/CampanhasDesempenho";
-import { CampanhasCofinanciadasPanel } from "@/components/seller/CampanhasCofinanciadasPanel";
-import ClipsAudiencePanel from "@/components/dashboard/ClipsAudiencePanel";
-import ConversaoPorMLBPanel from "@/components/dashboard/ConversaoPorMLBPanel";
-import VisaoGeralSecao from "@/components/dashboard/VisaoGeralSecao";
 import { formatarPeriodoBr } from "@/lib/periodoResumo";
 import { lerPeriodoSalvo, salvarPeriodo } from "@/lib/periodoSalvo";
 import { lerPaletaAlquimia, salvarPaletaAlquimia } from "@/lib/paletaAlquimia";
 import { Switch } from "@/components/ui/switch";
 import { briefingPeriodo } from "@/lib/briefingPeriodo";
 import { ABA_ALIAS, getSubanalise } from "@/config/sellerTabs";
-import PerfilReputacao from "@/components/dashboard/PerfilReputacao";
-import ProdutosMaisVendidos from "@/components/dashboard/ProdutosMaisVendidos";
 import { SECAO_PERMISSAO, subanalisesDoNivel } from '@/lib/permissoes';
 import { usePermissoes } from '@/hooks/usePermissoes';
 import GuardaPermissao from '@/components/GuardaPermissao';
 import { useListingsQuality } from "@/hooks/useListingsQuality";
 import { useEligibility } from "@/hooks/useEligibility";
 import { useLiveListingsCount } from "@/hooks/useLiveListingsCount";
-import EstudoReputacao from "@/components/dashboard/EstudoReputacao";
-import CsvUploadModal from "@/components/dashboard/CsvUploadModal";
 import { qualidadeDerivada } from "@/lib/qualidadeDerivada";
-import QualityKpiCards from "@/components/dashboard/QualityKpiCards";
 import { useSellers, useSellerKpis } from "@/hooks/useSellerData";
 import { useAuth } from "@/hooks/useAuth";
 import { useContasMl, useSouConsultor } from "@/lib/mlFuncoes";
@@ -70,33 +49,56 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { aggregateKpisByMonth } from "@/utils/aggregateByMonth";
 import { aggregateKpisByQuarter } from "@/utils/aggregateByQuarter";
 import { useSellerDailyKpis } from "@/hooks/useSellerDailyData";
-import QualityIndexPanel from "@/components/dashboard/QualityIndexPanel";
-import QualityIndexPanelV2 from "@/components/seller/QualityIndexPanel";
-import PlanoAcaoAnuncioPanel from "@/components/seller/PlanoAcaoAnuncioPanel";
 import { useMeliCampaigns } from "@/hooks/useMeliCampaigns";
 import { useVerticalBenchmark } from "@/hooks/useVerticalBenchmark";
 import { useJuniorMode } from "@/hooks/useJuniorMode";
 import { JuniorActionBanner } from "@/components/ui/JuniorActionBanner";
-import CorrelacaoPanel from "@/components/seller/CorrelacaoPanel";
-import PublicidadePanel from "@/components/seller/PublicidadePanel";
 import { useCarteiraConsolidado } from "@/hooks/useCarteiraConsolidado";
-import { SellerRiskPanel } from "@/components/dashboard/risk/SellerRiskPanel";
 import { useTheme } from "@/hooks/useTheme";
-import PockPanel from "@/components/pock/PockPanel";
-import VerticalCarteirasTabela from "@/components/pock/VerticalCarteirasTabela";
 import { NovidadesPrompt } from "@/components/novidades/novidades";
-import MetasPanel from "@/components/dashboard/MetasPanel";
 import PainelSidebar from "@/components/dashboard/PainelSidebar";
-import ResumoLojaApi from "@/components/ml/ResumoLojaApi";
-import CampanhasAtribuicaoApi from "@/components/ml/CampanhasAtribuicaoApi";
-import PromocoesResultados from "@/components/ml/PromocoesResultados";
-import ResumoSinergiaCorrelacoes from "@/components/ml/SinergiaPublicidade";
-import FullProdutosApi from "@/components/pock/FullProdutosApi";
 import { useSellerRiskPanel } from "@/hooks/useSellerRiskPanel";
 import { sinalizarSelecaoCarregamento } from '@/components/chuva/selecaoCarregamento';
 import { useModoPainel } from '@/hooks/useModoPainel';
-import MetricasNegocioDidatico from '@/components/dashboard/MetricasNegocioDidatico';
 import { paginaDidatica } from '@/config/arvoreAcessos';
+
+const CarteiraNaSecao = lazy(() => import("@/components/carteira/deepdive/CarteiraNaSecao"));
+const MlAoVivo = lazy(() => import("@/components/ml/MlAoVivo"));
+const CompetitivenessPanel = lazy(() => import("@/components/dashboard/CompetitivenessPanel"));
+const BuscaConcorrentes = lazy(() => import("@/components/dashboard/BuscaConcorrentes"));
+const LogisticsPanel = lazy(() => import("@/components/dashboard/LogisticsPanel"));
+const FlexDesempenho = lazy(() => import("@/components/dashboard/FlexDesempenho"));
+const UpliftFullPanel = lazy(() => import("@/components/seller/UpliftFullPanel"));
+const StockoutRiskPanel = lazy(() => import("@/components/dashboard/StockoutRiskPanel"));
+const QualityRadarPanel = lazy(() => import("@/components/dashboard/QualityRadarPanel"));
+const CriticalListingsTable = lazy(() => import("@/components/dashboard/CriticalListingsTable"));
+const OpportunitiesPanel = lazy(() => import("@/components/dashboard/OpportunitiesPanel"));
+const CampanhasDesempenho = lazy(() => import("@/components/dashboard/CampanhasDesempenho"));
+const CampanhasCofinanciadasPanel = lazy(() => import("@/components/seller/CampanhasCofinanciadasPanel").then(module => ({ default: module.CampanhasCofinanciadasPanel })));
+const ClipsAudiencePanel = lazy(() => import("@/components/dashboard/ClipsAudiencePanel"));
+const ConversaoPorMLBPanel = lazy(() => import("@/components/dashboard/ConversaoPorMLBPanel"));
+const VisaoGeralSecao = lazy(() => import("@/components/dashboard/VisaoGeralSecao"));
+const PerfilReputacao = lazy(() => import("@/components/dashboard/PerfilReputacao"));
+const ProdutosMaisVendidos = lazy(() => import("@/components/dashboard/ProdutosMaisVendidos"));
+const EstudoReputacao = lazy(() => import("@/components/dashboard/EstudoReputacao"));
+const CsvUploadModal = lazy(() => import("@/components/dashboard/CsvUploadModal"));
+const QualityKpiCards = lazy(() => import("@/components/dashboard/QualityKpiCards"));
+const QualityIndexPanel = lazy(() => import("@/components/dashboard/QualityIndexPanel"));
+const QualityIndexPanelV2 = lazy(() => import("@/components/seller/QualityIndexPanel"));
+const PlanoAcaoAnuncioPanel = lazy(() => import("@/components/seller/PlanoAcaoAnuncioPanel"));
+const CorrelacaoPanel = lazy(() => import("@/components/seller/CorrelacaoPanel"));
+const PublicidadePanel = lazy(() => import("@/components/seller/PublicidadePanel"));
+const SellerRiskPanel = lazy(() => import("@/components/dashboard/risk/SellerRiskPanel").then(module => ({ default: module.SellerRiskPanel })));
+const PockPanel = lazy(() => import("@/components/pock/PockPanel"));
+const VerticalCarteirasTabela = lazy(() => import("@/components/pock/VerticalCarteirasTabela"));
+const MetasPanel = lazy(() => import("@/components/dashboard/MetasPanel"));
+const ResumoLojaApi = lazy(() => import("@/components/ml/ResumoLojaApi"));
+const CampanhasAtribuicaoApi = lazy(() => import("@/components/ml/CampanhasAtribuicaoApi"));
+const PromocoesResultados = lazy(() => import("@/components/ml/PromocoesResultados"));
+const ResumoSinergiaCorrelacoes = lazy(() => import("@/components/ml/SinergiaPublicidade"));
+const FullProdutosApi = lazy(() => import("@/components/pock/FullProdutosApi"));
+const MetricasNegocioDidatico = lazy(() => import("@/components/dashboard/MetricasNegocioDidatico"));
+
 /* ------------------------------------------------------------------ */
 /*  Helpers — timezone-safe date parsing                               */
 /* ------------------------------------------------------------------ */
@@ -591,7 +593,7 @@ const Index = () => {
                       <span>Seções</span>
                     </Button>
                   </div>
-              <GuardaPermissao permissao={`${SECAO_PERMISSAO[activeTab] ?? 'resumo'}.visualizar`}><AnimatePresence mode="wait">
+              <GuardaPermissao permissao={`${SECAO_PERMISSAO[activeTab] ?? 'resumo'}.visualizar`}><Suspense fallback={<div role="status" aria-label="Carregando análise" className="flex justify-center py-12"><Loader2 aria-hidden="true" className="h-5 w-5 animate-spin text-primary" /></div>}><AnimatePresence mode="wait">
                 <motion.div
                   key={`${activeTab}-${pagina}-${selectedSeller}-${granularity}-${dateRange?.from?.getTime()}-${dateRange?.to?.getTime()}`}
                   initial={{ opacity: 0 }}
@@ -757,7 +759,7 @@ const Index = () => {
                     <SellerRiskPanel />
                   </TabsContent>
                 </motion.div>
-              </AnimatePresence></GuardaPermissao>
+              </AnimatePresence></Suspense></GuardaPermissao>
                 </div>
               </div>
             </Tabs>}

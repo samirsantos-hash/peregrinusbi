@@ -28,11 +28,6 @@ export function AmbientePainel() {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-    let frame = 0;
-    let last = 0;
-    let elapsed = 0;
     let width = 0;
     let height = 0;
 
@@ -53,23 +48,14 @@ export function AmbientePainel() {
       ctx.fillRect(0, 0, width, height);
     };
 
-    const tick = (time: number) => {
-      if (time - last >= 60) {
-        elapsed += last ? Math.min((time - last) / 1000, 0.1) : 0;
-        last = time;
-        draw();
-      }
-      frame = requestAnimationFrame(tick);
-    };
-
     resize();
-    if (!motion.matches) frame = requestAnimationFrame(tick);
+    // The canvas is a static glow. SVG/CSS own moving beams; repaint only on resize.
+    draw();
 
     const onResize = () => { resize(); draw(); };
     window.addEventListener("resize", onResize);
 
     return () => {
-      cancelAnimationFrame(frame);
       window.removeEventListener("resize", onResize);
     };
   }, []);

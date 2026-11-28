@@ -1,7 +1,7 @@
 import PersistenciaCache from "@/components/PersistenciaCache";
 import SaidaEmergencia from "@/components/SaidaEmergencia";
 import { Toaster } from "@/components/ui/toaster";
-import ConectarConvite from "./pages/ConectarConvite";
+import { lazy, Suspense } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { SoundProvider } from "@/hooks/useSoundFeedback";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -14,38 +14,13 @@ import { IndicadorCarregamento } from "@/components/chuva/IndicadorCarregamento"
 import BoasVindasLaser from "@/components/chuva/BoasVindasLaser";
 import { QueryCache, MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { useAuth } from "@/hooks/useAuth";
+import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import GuardaPermissao from '@/components/GuardaPermissao';
 import { useLocation } from 'react-router-dom';
 import { Loader2 } from "lucide-react";
 import { useSessionTracker } from "@/hooks/useSessionTracker";
-import Index from "./pages/Index";
 import ArvorePaginas from '@/components/dashboard/ArvorePaginas';
-import Auth from "./pages/Auth";
-import OAuthConsent from "./pages/OAuthConsent";
 import { oauthReturnPath } from "@/lib/oauth-return-path";
-import Admin from "./pages/Admin";
-import ChangePassword from "./pages/ChangePassword";
-import NoAccess from "./pages/NoAccess";
-import NotFound from "./pages/NotFound";
-import Setup from "./pages/Setup";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
-import CppDashboard from "./pages/CppDashboard";
-import GestaoCarteira from "./pages/GestaoCarteira";
-import Carteira from "./pages/Carteira";
-import Multilojas from "./pages/Multilojas";
-import Integracoes from "./pages/Integracoes";
-import Perguntas from "./pages/Perguntas";
-import Anuncios from "./pages/Anuncios";
-import Mercado from "./pages/Mercado";
-import Publicidade from "./pages/Publicidade";
-import N0Carteira from "./pages/nivel/N0Carteira";
-import N1Grupo from "./pages/nivel/N1Grupo";
-import N2Loja from "./pages/nivel/N2Loja";
-import N3Programas from "./pages/nivel/N3Programas";
-import N4Categoria from "./pages/nivel/N4Categoria";
-import N5Anuncio from "./pages/nivel/N5Anuncio";
 import GuardaNivel from "./components/nivel/GuardaNivel";
 import { ContextoNavegacaoProvider } from "./contexts/ContextoNavegacao";
 import NotificationsBell from "./components/portfolios/NotificationsBell";
@@ -54,6 +29,33 @@ import AlertaInatividade from "./components/AlertaInatividade";
 import { AuraBackground, AuraReveal } from "@/components/aura/AuraBackground";
 import AvisosGlobais from '@/components/AvisosGlobais';
 import { registrarAviso } from '@/lib/avisosDesenvolvedor';
+
+const Index = lazy(() => import("./pages/Index"));
+const Auth = lazy(() => import("./pages/Auth"));
+const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
+const Admin = lazy(() => import("./pages/Admin"));
+const ChangePassword = lazy(() => import("./pages/ChangePassword"));
+const NoAccess = lazy(() => import("./pages/NoAccess"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const Setup = lazy(() => import("./pages/Setup"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const ConectarConvite = lazy(() => import("./pages/ConectarConvite"));
+const CppDashboard = lazy(() => import("./pages/CppDashboard"));
+const GestaoCarteira = lazy(() => import("./pages/GestaoCarteira"));
+const Carteira = lazy(() => import("./pages/Carteira"));
+const Multilojas = lazy(() => import("./pages/Multilojas"));
+const Integracoes = lazy(() => import("./pages/Integracoes"));
+const Perguntas = lazy(() => import("./pages/Perguntas"));
+const Anuncios = lazy(() => import("./pages/Anuncios"));
+const Mercado = lazy(() => import("./pages/Mercado"));
+const Publicidade = lazy(() => import("./pages/Publicidade"));
+const N0Carteira = lazy(() => import("./pages/nivel/N0Carteira"));
+const N1Grupo = lazy(() => import("./pages/nivel/N1Grupo"));
+const N2Loja = lazy(() => import("./pages/nivel/N2Loja"));
+const N3Programas = lazy(() => import("./pages/nivel/N3Programas"));
+const N4Categoria = lazy(() => import("./pages/nivel/N4Categoria"));
+const N5Anuncio = lazy(() => import("./pages/nivel/N5Anuncio"));
 
 const queryClient = new QueryClient({
   queryCache: new QueryCache({ onError: (_error, query) => {
@@ -66,7 +68,7 @@ const queryClient = new QueryClient({
       gcTime: 24 * 60 * 60 * 1000,
       retry: 1,
       refetchOnWindowFocus: false,
-      refetchOnMount: "always",
+      refetchOnMount: true,
     },
   },
 });
@@ -117,6 +119,7 @@ const AppRoutes = () => {
       <IndicadorCarregamento />
       <BoasVindasLaser />
       <div className="relative z-10">
+      <Suspense fallback={<div role="status" aria-label="Carregando página" className="flex min-h-screen items-center justify-center"><Loader2 aria-hidden="true" className="h-6 w-6 animate-spin text-primary" /></div>}>
       <Routes>
       <Route path="/auth" element={user ? <Navigate to={oauthReturnPath(new URLSearchParams(window.location.search).get("next"))} replace /> : <Auth />} />
       <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
@@ -146,6 +149,7 @@ const AppRoutes = () => {
       <Route path="/no-access" element={user ? <NoAccess /> : <Navigate to="/auth" replace />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
+      </Suspense>
       </div>
     </>
   );
@@ -153,6 +157,7 @@ const AppRoutes = () => {
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
+    <AuthProvider>
     <PersistenciaCache>
     <SaidaEmergencia />
     <TooltipProvider>
@@ -175,6 +180,7 @@ const App = () => (
       </SoundProvider>
     </TooltipProvider>
     </PersistenciaCache>
+    </AuthProvider>
   </QueryClientProvider>
 );
 

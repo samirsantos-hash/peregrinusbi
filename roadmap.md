@@ -1,5 +1,12 @@
 # Roadmap
 
+## Abertura e navegação mais rápidas — 28/11
+- [x] Medir abertura autenticada: primeira leitura 15,41s/68 buscas; servidor sem saturação (61% memória, 19/60 conexões). Não redimensionado.
+- [x] Carregar páginas e análises sob demanda; sessão única; mesma lista de lojas compartilhada; consultas recentes reaproveitadas, permissões ainda relidas a cada montagem e a cada 30s.
+- [x] Substituir 36 buscas diárias por três resumos por loja mais a referência; soma mensal direta sem expansão JSON. Preservar cobertura, RLS e diagnóstico. Canvas estático só redesenha no resize; animação dos números não provoca varredura de cartões.
+- [x] Medição final autenticada com movimento reduzido: 6,08s/34 buscas, dados reais e captura conferidos; 48 testes aprovados e compilação OK. k6 público: 28.498 requisições/zero falhas, não mede capacidade autenticada. Sem publicação.
+- [ ] Comparação de tempo com movimento normal e todas as páginas bloqueada por travamentos do navegador de teste; não afirmar ganho global de 60% nem que todas as telas foram medidas.
+
 ## Alertas de 24 horas e histórico — 28/11
 - [x] Separar alertas ativos da consulta ao histórico, sem apagar registros nem marcar leitura na expiração; acesso existente preservado.
 - [x] Acrescentar abas de alertas e histórico no sino; histórico paginado, sem carregar milhões de linhas na abertura.

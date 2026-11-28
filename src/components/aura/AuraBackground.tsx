@@ -367,7 +367,12 @@ export function AuraReveal() {
     };
     window.addEventListener("scroll", onScrollReveal, { passive: true });
     let queued = false;
-    const mo = new MutationObserver(() => {
+    const mo = new MutationObserver((records) => {
+      // Number counters replace text nodes on each animation frame. They never add
+      // cards, so do not scan the entire dashboard or force layout for those writes.
+      const addsSurface = records.some(record => [...record.addedNodes].some(node =>
+        node instanceof Element && (node.matches(SELECTOR) || node.querySelector(SELECTOR))));
+      if (!addsSurface) return;
       if (queued) return;
       queued = true;
       requestAnimationFrame(() => {

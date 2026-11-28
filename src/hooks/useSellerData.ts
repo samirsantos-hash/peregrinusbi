@@ -182,9 +182,10 @@ export function transformKpi(row: any, sellerNickname: string): SellerKPI {
   };
 }
 
-export function useSellers() {
+export function useSellers(enabled = true) {
   return useQuery({
     queryKey: ["sellers"],
+    enabled,
     queryFn: async (): Promise<Seller[]> => {
       const { data, error } = await fetchAllRows<any>((from, to) =>
         supabase
