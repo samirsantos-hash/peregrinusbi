@@ -9,6 +9,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import MlNotifications from "./MlNotifications";
 
 interface NotificationRow {
   id: string;
@@ -25,6 +26,8 @@ export default function NotificationsBell() {
   const navigate = useNavigate();
   const [items, setItems] = useState<NotificationRow[]>([]);
   const [open, setOpen] = useState(false);
+  const [view, setView] = useState<"carteiras" | "alertas" | "historico">("alertas");
+  const [mlCount, setMlCount] = useState(0);
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -79,33 +82,37 @@ export default function NotificationsBell() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button
+        <Button variant="ghost" size="icon"
           className="fixed top-4 right-4 z-50 h-10 w-10 rounded-full bg-card/90 backdrop-blur border border-border/60 shadow-lg flex items-center justify-center hover:bg-accent/60 transition"
           aria-label="Notificações"
         >
           <Bell className="w-4 h-4 text-foreground" />
-          {unread > 0 && (
+          {unread + mlCount > 0 && (
             <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center">
-              {unread > 9 ? "9+" : unread}
+              {unread + mlCount > 9 ? "9+" : unread + mlCount}
             </span>
           )}
-        </button>
+        </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-[360px] p-0">
+      <PopoverContent align="end" className="w-[360px] max-w-[calc(100vw-24px)] p-0">
         <div className="flex items-center justify-between px-3 py-2 border-b border-border/60">
           <p className="text-sm font-semibold">Notificações</p>
-          {unread > 0 && (
+          {view === "carteiras" && unread > 0 && (
             <Button variant="ghost" size="sm" onClick={markAllRead} className="h-7 text-xs">
               <Check className="w-3 h-3 mr-1" /> Marcar todas
             </Button>
           )}
         </div>
+        <div className="flex gap-1 border-b border-border/60 p-1" role="tablist" aria-label="Tipos de notificação">
+          {(["alertas", "historico", "carteiras"] as const).map((tab) => <Button key={tab} role="tab" aria-selected={view === tab} variant={view === tab ? "secondary" : "ghost"} size="sm" className="flex-1 text-xs" onClick={() => setView(tab)}>{tab === "alertas" ? "Alertas ML" : tab === "historico" ? "Histórico ML" : "Carteiras"}</Button>)}
+        </div>
         <ScrollArea className="max-h-[400px]">
-          {items.length === 0 && (
+          <MlNotifications userId={user.id} view={view} onCount={setMlCount} />
+          {view === "carteiras" && items.length === 0 && (
             <p className="text-xs text-muted-foreground p-4 text-center">Nenhuma notificação.</p>
           )}
           <div className="divide-y divide-border/40">
-            {items.map((n) => (
+            {view === "carteiras" && items.map((n) => (
               <div
                 key={n.id}
                 className={`p-3 ${n.read ? "opacity-70" : "bg-primary/5"}`}

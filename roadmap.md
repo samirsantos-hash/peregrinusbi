@@ -1,5 +1,10 @@
 # Roadmap
 
+## Alertas de 24 horas e histórico — 28/11
+- [x] Separar alertas ativos da consulta ao histórico, sem apagar registros nem marcar leitura na expiração; acesso existente preservado.
+- [x] Acrescentar abas de alertas e histórico no sino; histórico paginado, sem carregar milhões de linhas na abertura.
+- [x] Três testes aprovados; consulta autenticada confirma 30 avisos antigos preservados, nenhum ativo após 24h e páginas sem duplicação. Abas conferidas no celular sem erros. k6 público: 28.526 requisições, zero falhas, somente entrega pública; compilação OK. Interface em teste, sem publicação.
+
 ## Auto Milani — acesso após login — 24/11
 - [x] Aprovar pelo RPC master auditado o Medius já definido na carteira; leitura autenticada confirma AUTOMILANI e MERCALANI, sem ações de gestão.
 - [x] Conferir login/auth-guard, carteira/criação/vínculos, checklist, RPCs de escopo e capacidades, cache, entrada e tela de espera. Vínculo e liberação permanecem separados: criação aplica o plano quando o cliente é escolhido e o master aprova; nenhum outro usuário foi alterado.

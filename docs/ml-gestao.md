@@ -98,6 +98,8 @@ Confirmação (só a chave; o servidor usa o que gravou na prévia):
 
 ### Notificações
 
+- `ml_listar_notificacoes(p_historico=false, p_antes=null, p_antes_id=null)`: somente leitura, security-invoker e RLS existente; apenas avisos do próprio usuário e das contas autorizadas. Retorna id, account_id, tipo, titulo, corpo, lida_em, criado_em e alerta_ativo. Ativos são não lidos com criação há menos de 24 horas; no limite deixam de alertar, sem exclusão nem marcação de leitura. Histórico inclui registros lidos e encerrados, 30 por página, ordem criado_em/id decrescente com cursor duplo. Sem payload nem credenciais. Consultas do sino atualizam a cada minuto e carregam histórico somente ao abrir a aba. Avisos anteriormente apagados não são recuperáveis.
+
 #### `ml-webhook`
 
 URL a cadastrar no DevCenter. Pública (`verify_jwt = false`).

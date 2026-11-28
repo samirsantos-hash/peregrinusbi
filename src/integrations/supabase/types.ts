@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.1"
   }
   public: {
     Tables: {
@@ -4849,6 +4849,19 @@ export type Database = {
         }[]
       }
       ml_e_consultor: { Args: { p_user_id: string }; Returns: boolean }
+      ml_listar_notificacoes: {
+        Args: { p_antes?: string; p_antes_id?: string; p_historico?: boolean }
+        Returns: {
+          account_id: string
+          alerta_ativo: boolean
+          corpo: string
+          criado_em: string
+          id: string
+          lida_em: string
+          tipo: string
+          titulo: string
+        }[]
+      }
       ml_lojas_do_usuario: { Args: never; Returns: string[] }
       ml_minhas_contas_status: {
         Args: never
