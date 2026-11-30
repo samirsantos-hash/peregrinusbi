@@ -479,7 +479,7 @@ const DashboardHeader = ({
               type="button"
               onClick={ir}
               disabled={!pendente}
-              className="panel-control min-h-10 px-5 text-xs font-semibold"
+              className="panel-control botao-ir min-h-10 px-5 text-xs font-semibold"
               title={pendente ? "Carregar a loja e o período escolhidos" : "Nada novo para carregar"}
             >
               Ir

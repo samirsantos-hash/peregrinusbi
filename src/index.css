@@ -4012,3 +4012,9 @@ html body:has(.peregrinus-panel) [data-ui-surface] :is([role="menuitem"],[role="
     --expo-glass-backdrop: none;
   }
 }
+
+/* Botão "Ir": verde da marca com texto branco em qualquer tema/vidro (contraste AA). */
+html body .botao-ir.botao-ir { background: #0E7F51 !important; color: #FFFFFF !important; border: 1px solid #0B7A4D !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
+html body .botao-ir.botao-ir:hover:not(:disabled) { background: #0B6B45 !important; }
+html body .botao-ir.botao-ir:focus-visible { outline: 2px solid #3BD394; outline-offset: 2px; }
+html body .botao-ir.botao-ir:disabled { opacity: 0.55; }
