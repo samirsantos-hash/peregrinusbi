@@ -30,4 +30,4 @@
 
 - Auth rules (login/reset and login-access records) live in supabase/functions/auth-guard/AGENTS.md.
 
-- admin-users create_user grants the Tiro preset when the account has no checklist; zero permissions hide every store and block login.
+- admin-users create_user requires a level (tiro/medius/peritus) for non-admins and applies its preset; without it the account sees no stores and is stuck on /no-access.

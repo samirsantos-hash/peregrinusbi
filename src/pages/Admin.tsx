@@ -1,3 +1,6 @@
+import { NIVEIS_CLIENTE, type NivelCliente } from "@/lib/permissoes";
+import { pendenciasCriacao } from "@/lib/criacaoAcesso";
+import { ChecklistPendencias } from "@/components/admin/ChecklistPendencias";
 import { IconeIndicador, TextoComIcones } from "@/components/ds/IconeIndicador";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
@@ -102,6 +105,8 @@ const Admin = () => {
   const [newEmail, setNewEmail] = useState("");
   const [newCnpj, setNewCnpj] = useState("");
   const [newRole, setNewRole] = useState<AppRole>("user");
+  const [newNivel, setNewNivel] = useState<NivelCliente | "">("");
+  const [pendencias, setPendencias] = useState<string[]>([]);
   const [selectedCustIds, setSelectedCustIds] = useState<string[]>([]);
   const [creating, setCreating] = useState(false);
   const [sellerSearch, setSellerSearch] = useState("");
@@ -164,14 +169,8 @@ const Admin = () => {
 
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newEmail) {
-      toast({ title: "Preencha o e-mail", variant: "destructive" });
-      return;
-    }
-    if ((newRole === "user" || newRole === "gerente") && selectedCustIds.length === 0) {
-      toast({ title: "Selecione ao menos uma loja para o Consultor", variant: "destructive" });
-      return;
-    }
+    const faltas = pendenciasCriacao({ email: newEmail, role: newRole, lojas: selectedCustIds.length, nivel: newNivel });
+    if (faltas.length) { setPendencias(faltas); return; }
 
     setCreating(true);
     try {
@@ -182,6 +181,7 @@ const Admin = () => {
           cnpj: newCnpj || null,
           allowedCustIds: newRole === "admin" ? [] : selectedCustIds,
           role: newRole,
+          nivel: newRole === "admin" ? undefined : newNivel,
         },
       });
 
@@ -193,6 +193,7 @@ const Admin = () => {
       setNewEmail("");
       setNewCnpj("");
       setNewRole("user");
+      setNewNivel("");
       setSelectedCustIds([]);
       loadData();
     } catch (err: any) {
@@ -409,6 +410,16 @@ const Admin = () => {
                     </div>
                   </div>
 
+                  {newRole !== "admin" && <div className="space-y-2">
+                    <Label>Nível do cliente *</Label>
+                    <Select value={newNivel} onValueChange={(v) => setNewNivel(v as NivelCliente)}>
+                        <SelectTrigger><SelectValue placeholder="Selecione o nível" /></SelectTrigger>
+                        <SelectContent>
+                          {NIVEIS_CLIENTE.map((n) => <SelectItem key={n.id} value={n.id}>{n.nome}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                  </div>}
+                  <ChecklistPendencias pendencias={pendencias} onClose={() => setPendencias([])} />
                   {(newRole === "user" || newRole === "gerente") && <div className="space-y-2">
                     <Label>Lojas Autorizadas (CUST_ID)</Label>
                     <div className="relative">
