@@ -11,7 +11,7 @@ type Promo = { promotion_id: string | null; tipo: string; nome: string | null; n
 const data = (v: string | null) => v ? new Date(v).toLocaleDateString('pt-BR') : '—';
 export default function ResumoPromocoesAnuncio({ accountId, itemId, promocoes, aoGerenciar }: { accountId?: string; itemId: string; promocoes?: AnuncioParticipacao['promocoes']; aoGerenciar?: () => void }) {
   const [aberto, setAberto] = useState(false);
-  const q = useQuery({ queryKey: ['ml-resumo-promocoes-item', accountId, itemId], enabled: aberto && !!accountId && !promocoes, queryFn: () => chamarFuncaoMl<{ promocoes: Promo[] }>('ml-promotions-item', { account_id: accountId, item_id: itemId }) });
+  const q = useQuery({ queryKey: ['ml-resumo-promocoes-item', accountId, itemId], enabled: aberto && !!accountId && !promocoes, queryFn: () => chamarFuncaoMl<{ promocoes: Promo[] }>('ml-promotions-item', { account_id: accountId, item_id: itemId, aceita_cache: true }) });
   const lista = promocoes ?? q.data?.promocoes.filter(p => ['started', 'active', 'pending', 'programmed'].includes(p.status)).map(p => ({ id: `${p.tipo}:${p.promotion_id ?? ''}`, nome: p.nome ?? p.nome_tipo, status: p.status, inicio: p.inicio, fim: p.fim, preco: p.preco }));
   return <Popover open={aberto} onOpenChange={setAberto}>
     <PopoverTrigger asChild><Button variant="ghost" size="sm" className="h-auto min-h-7 gap-1.5 px-2" aria-label={`Promoções de ${itemId}`}>

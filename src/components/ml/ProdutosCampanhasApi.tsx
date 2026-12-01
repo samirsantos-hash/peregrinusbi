@@ -20,7 +20,8 @@ export default function ProdutosCampanhasApi({ accountId }: { accountId: string 
     return { itens: data ?? [], total: count ?? 0 };
   }});
   const ids = lista.data?.itens.map(i => i.item_id) ?? [];
-  const consultarItem = (itemId: string) => chamarFuncaoMl<{ promocoes: Promo[] }>('ml-promotions-item', { account_id: accountId, item_id: itemId });
+  const [aoVivo, setAoVivo] = useState(false);
+  const consultarItem = (itemId: string) => chamarFuncaoMl<{ promocoes: Promo[] }>('ml-promotions-item', { account_id: accountId, item_id: itemId, aceita_cache: !aoVivo });
   // Até 3 consultas simultâneas (sem rajadas contra o ML); cada linha aparece assim que a sua resposta chega.
   const campanhas = useQuery({ queryKey: ['ml-campanhas-produtos-ao-vivo', accountId, ids], enabled: ids.length > 0, staleTime: 300_000, retry: false, queryFn: async () => {
     const fila = [...ids];
@@ -41,8 +42,8 @@ export default function ProdutosCampanhasApi({ accountId }: { accountId: string 
   };
   return <section className="w-full min-w-0 space-y-4 border-t border-border py-5" aria-label="Tabela de produtos Mercado Livre">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div><h3 className="text-lg font-semibold">Tabela de produtos</h3><p className="text-sm text-muted-foreground">Mercado Livre · produtos sincronizados · campanhas elegíveis consultadas ao vivo</p></div>
-      <Button variant="outline" size="sm" disabled={lista.isFetching || campanhas.isFetching} onClick={async () => { await client.invalidateQueries({ queryKey: ['ml-campanhas-elegiveis-item', accountId] }); void lista.refetch(); void campanhas.refetch(); }}><RefreshCw className="mr-2 h-4 w-4" />Atualizar campanhas</Button>
+      <div><h3 className="text-lg font-semibold">Tabela de produtos</h3><p className="text-sm text-muted-foreground">Mercado Livre · produtos sincronizados · campanhas elegíveis lidas nas últimas 3 horas (Atualizar lê agora)</p></div>
+      <Button variant="outline" size="sm" disabled={lista.isFetching || campanhas.isFetching} onClick={async () => { setAoVivo(true); await client.invalidateQueries({ queryKey: ['ml-campanhas-elegiveis-item', accountId] }); void lista.refetch(); void campanhas.refetch(); }}><RefreshCw className="mr-2 h-4 w-4" />Atualizar campanhas</Button>
     </div>
     {lista.isLoading ? <Skeleton className="h-60 w-full" /> : lista.error ? <p role="alert" className="text-sm text-destructive">{lista.error.message}</p> : <>
       <p className="text-xs text-muted-foreground">{num(lista.data?.itens.length ?? 0)} de {num(lista.data?.total ?? 0)} produtos</p>

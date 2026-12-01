@@ -673,3 +673,10 @@
 - [ ] Etapa 4: prazo de guarda e limpeza ao desconectar (aguarda Samir confirmar prazo).
 - [ ] Etapa 5: agentes externos desligados por padrão e registro de consultas.
 - Documentação de base: regras e diretrizes enviadas por Samir (Dados e gestão via API; Estrutura de gestão).
+
+## Aceleração do painel (plano de 01/12)
+- [x] 1. Promoções com última leitura de até 3 h
+- [x] 3. Resumo ao vivo e Publicidade abrem com o último dado salvo no aparelho
+- [ ] 2. Resumos prontos pela rotina de 15 min
+- [ ] 4. Antecipar Publicidade/Reputação no hover (hoje só Curva ABC)
+- [ ] 5. Tabelas e gráficos sob demanda

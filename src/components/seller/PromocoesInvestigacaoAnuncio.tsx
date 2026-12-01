@@ -12,7 +12,7 @@ const dt = (v: string | null) => v ? new Date(v).toLocaleDateString('pt-BR') : '
 const faixa = (a: string | null, b: string | null) => a || b ? ` · ${dt(a)} – ${dt(b)}` : '';
 
 export default function PromocoesInvestigacaoAnuncio({ custId, accountId, itemId }: { custId: string; accountId: string; itemId: string }) {
-  const promos = useQuery({ queryKey: ['inv-promos-item', accountId, itemId], retry: false, queryFn: () => chamarFuncaoMl<{ promocoes: Promo[] }>('ml-promotions-item', { account_id: accountId, item_id: itemId }) });
+  const promos = useQuery({ queryKey: ['inv-promos-item', accountId, itemId], retry: false, queryFn: () => chamarFuncaoMl<{ promocoes: Promo[] }>('ml-promotions-item', { account_id: accountId, item_id: itemId, aceita_cache: true }) });
   const vendas = useQuery({ queryKey: ['inv-vendas-promo-v2', custId, itemId], retry: false, queryFn: () => chamarFuncaoMl<{ vendasPromocao: Vendas | null; periodo: { inicio: string; fim: string } }>('ml-buscar-produtos', { cust_id: custId, item_id: itemId, vendas_promocao: true }) });
   const lista = promos.data?.promocoes ?? [];
   const participa = lista.filter(p => PARTICIPA.includes(p.status));

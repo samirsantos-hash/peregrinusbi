@@ -4,6 +4,7 @@ import { exigirPermissao } from '../_shared/permissoes.ts';
 //
 // Contrato
 // POST JWT de quem gerencia a conta.  { account_id: uuid, item_id: "MLB…" }
+// Opcional aceita_cache: true devolve a última leitura (até 3 h) com do_cache/lido_em.
 // 200 { item: { item_id, titulo, preco, status }, promocoes: [{ ...PromoDoItem, nome_tipo, preco_por, pode: { aderir, alterar, sair }, motivo_sair }] }
 // 400 dados inválidos · 401 sem login · 403 conta ou anúncio de outra pessoa · 502 o ML não respondeu
 
@@ -20,7 +21,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   const checklistNegado = await exigirPermissao(req, 'promocoes.visualizar', false); if (checklistNegado) return checklistNegado;
   if (req.method !== "POST") return resposta({ error: "use POST" }, 405);
-  const body = await req.json().catch(() => null) as { account_id?: string; item_id?: unknown } | null;
+  const body = await req.json().catch(() => null) as { account_id?: string; item_id?: unknown; aceita_cache?: unknown } | null;
   if (!body) return resposta({ error: "Corpo inválido." }, 400);
   const acesso = await exigirGestor(req, body.account_id);
   if (!acesso.ok) return acesso.res;
@@ -28,6 +29,11 @@ Deno.serve(async (req) => {
   if (!itemId) return resposta({ error: "Anúncio inválido." }, 400);
 
   const admin = createClient(requireEnv("SUPABASE_URL"), requireEnv("SUPABASE_SERVICE_ROLE_KEY"));
+  // Telas só de leitura aceitam a última leitura com até 3 h; ações e "Atualizar" leem ao vivo.
+  if (body.aceita_cache === true) {
+    const { data: cache } = await admin.from("ml_promocoes_item_cache").select("resposta,lido_em").eq("account_id", body.account_id).eq("item_id", itemId).maybeSingle();
+    if (cache && Date.now() - Date.parse(cache.lido_em) < 3 * 3600_000) return resposta({ ...(cache.resposta as Record<string, unknown>), lido_em: cache.lido_em, do_cache: true });
+  }
   const alvo = await contaComToken(admin, body.account_id as string);
   if (!alvo.ok) return resposta({ error: alvo.erro }, 409);
 
@@ -59,8 +65,11 @@ Deno.serve(async (req) => {
     };
   });
 
-  return resposta({
+  const saida = {
     item: { item_id: item.item_id, titulo: item.titulo, preco: item.preco, status: item.status, variacoes: item.variacoes.length },
     promocoes,
-  });
+  };
+  const lidoEm = new Date().toISOString();
+  await admin.from("ml_promocoes_item_cache").upsert({ account_id: body.account_id, item_id: itemId, resposta: saida, lido_em: lidoEm });
+  return resposta({ ...saida, lido_em: lidoEm, do_cache: false });
 });

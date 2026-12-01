@@ -20,7 +20,7 @@ export default function VendasPromocaoAnuncio({ accountId, custId, itemId }: { a
   const { pode } = usePermissoes();
   const [filtro, setFiltro] = useState('ativas');
   const promos = useQuery({ queryKey: ['inv-promos-item', accountId, itemId], retry: false,
-    queryFn: () => chamarFuncaoMl<{ promocoes: PromoAtual[] }>('ml-promotions-item', { account_id: accountId, item_id: itemId }) });
+    queryFn: () => chamarFuncaoMl<{ promocoes: PromoAtual[] }>('ml-promotions-item', { account_id: accountId, item_id: itemId, aceita_cache: true }) });
   const vendas = useQuery({ queryKey: ['inv-vendas-promo-v2', custId, itemId], retry: false,
     queryFn: () => chamarFuncaoMl<Leitura>('ml-buscar-produtos', { cust_id: custId, item_id: itemId, vendas_promocao: true }) });
   const periodo = vendas.data?.periodo;

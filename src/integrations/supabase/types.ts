@@ -2509,6 +2509,36 @@ export type Database = {
           },
         ]
       }
+      ml_promocoes_item_cache: {
+        Row: {
+          account_id: string
+          item_id: string
+          lido_em: string
+          resposta: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          item_id: string
+          lido_em?: string
+          resposta: NonNullable<Json>
+        }
+        Update: {
+          account_id?: string
+          item_id?: string
+          lido_em?: string
+          resposta?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ml_promocoes_item_cache_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "ml_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ml_promotion_items: {
         Row: {
           account_id: string

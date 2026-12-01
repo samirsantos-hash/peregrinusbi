@@ -7,7 +7,7 @@ export const CACHE_VALIDADE_MS = 24 * 60 * 60 * 1000;
 export const LIMITE_LENTIDAO_MS = 1000;
 // Nunca persistir permissões, avisos ou sessões: precisam sempre da leitura atual do servidor.
 const NAO_PERSISTIR = ['minhas-permissoes', 'developer-alerts', 'sou-desenvolvedor', 'auth', 'session', 'ml-sou-consultor', 'ml-contas-gerenciaveis'];
-const AGREGADOS = new Set(['seller-kpis', 'seller-kpis-daily', 'category-mix', 'ml-curva-abc', 'ml-curva-abc-anterior']);
+const AGREGADOS = new Set(['seller-kpis', 'seller-kpis-daily', 'category-mix', 'ml-curva-abc', 'ml-curva-abc-anterior', 'ml-analise-loja', 'ml-gestao-ads']);
 const CAMPOS_PRIVADOS = /^(cpf|cnpj|documento|comprador|buyer|payer|endereco|address|shipping_address|receiver_address|receiver_name|telefone|phone|email|token|access_token|refresh_token|session|password|senha)$/i;
 export const LIMITE_CACHE_BYTES = 5 * 1024 * 1024;
 export const CACHE_BUSTER = 'v4-agregados-idb';
