@@ -219,6 +219,15 @@ Deno.serve(async (req) => {
         await adminClient.from("user_access_control").insert(accessRow);
       }
 
+      // Acesso novo sem nenhuma liberação caía na tela "Painel em Processamento":
+      // aplica o nível básico (Tiro, só leitura do Resumo) quando a conta ainda não tem checklist.
+      const { count: qtdPermissoes } = await adminClient.from("usuario_permissoes").select("permissao", { count: "exact", head: true }).eq("user_id", newUserId);
+      const { data: estadoPerm } = await adminClient.from("usuario_permissao_estado").select("legado").eq("user_id", newUserId).maybeSingle();
+      if (!qtdPermissoes && !estadoPerm?.legado) {
+        const { error: permErr } = await adminClient.from("usuario_permissoes").upsert({ user_id: newUserId, permissao: "resumo.visualizar" }, { onConflict: "user_id,permissao" });
+        if (permErr) console.error("Default permission error:", permErr.message);
+      }
+
       console.log(`User ${email} setup complete. Password stored in DB matches Auth.`);
 
       return new Response(
