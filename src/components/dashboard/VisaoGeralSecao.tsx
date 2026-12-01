@@ -93,7 +93,7 @@ export default function VisaoGeralSecao({
 }: Props) {
   if (pagina === "geral" || pagina === "indicadores") return <div className="space-y-5">
     <ResumoExecutivo diario={diario as any} de={de} ate={ate} custId={custId} />
-    {pagina === "geral" ? <OperacaoResumo diario={diario as any} /> : <><DailyPerformanceChart kpis={diario as any} granularity="daily" /><FunilVendas kpis={diario as any} periodo={periodo} indice={5} ocultarTitulo /></>}
+    {pagina === "geral" ? <OperacaoResumo diario={diario as any} /> : <><DailyPerformanceChart kpis={diario as any} granularity="daily" /><FunilVendas kpis={diario as any} periodo={periodo} indice={5} ocultarTitulo custId={custId} /></>}
   </div>;
   return (
     <div className="painel-noite space-y-5">
@@ -153,7 +153,7 @@ export default function VisaoGeralSecao({
       />
 
       <Bloco n={5} titulo="Funil de conversão" periodo={periodo} porque="Onde a loja perde compradores — diagnóstico operacional.">
-        <FunilVendas kpis={diario as any} periodo={periodo} indice={5} ocultarTitulo />
+        <FunilVendas kpis={diario as any} periodo={periodo} indice={5} ocultarTitulo custId={custId} />
       </Bloco>
 
       <PonteDiagnostico

@@ -4,8 +4,10 @@ import { motion, useReducedMotion } from "framer-motion";
 import { brl, num, pct } from "@/lib/format";
 import TooltipInfo from "./TooltipInfo";
 import { funilCincoEtapas } from "@/lib/funilCincoEtapas";
+import FunilAnunciosAbc from "@/components/ml/FunilAnunciosAbc";
 
 interface KpiFunil {
+  date?: string;
   visits: number;
   tsi: number;
   gmv: number;
@@ -19,7 +21,9 @@ export default function FunilVendas({
   periodo,
   indice = 4,
   ocultarTitulo = false,
+  custId,
 }: {
+  custId?: string;
   kpis: KpiFunil[];
   periodo?: string;
   indice?: number;
@@ -182,6 +186,7 @@ export default function FunilVendas({
           </dl>
         </div>
       </div>
+      {custId && <FunilAnunciosAbc custId={custId} datas={kpis.map((k) => k.date).filter((x): x is string => !!x)} />}
     </section>
   );
 }
