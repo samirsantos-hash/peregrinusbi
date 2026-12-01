@@ -1,5 +1,11 @@
 # Roadmap
 
+## Todas as seções rápidas — 01/12
+- [x] Regra de estilo que refazia a página inteira a cada gráfico trocada por marcação de classe: abertura da Londrina caiu de ~60 s travada para <0,5 s de processamento.
+- [x] Conferência de acesso das tabelas do ML calculada uma vez por consulta (publicidade, anúncios, promoções, perguntas, avisos e afins): página de 1.000 linhas de Ads 1,5 s → 0,22 s; regras de acesso iguais.
+- [x] Abas visitadas ficam montadas na própria subanálise; promoções por produto em até 3 consultas simultâneas, linha a linha.
+- [x] Medição Londrina: Publicidade 33,6 s → ~5 s; Promoções 24,9 s → 9,6 s; voltar a uma seção ~1 s. Sem publicação.
+
 ## Loja e período em todos os campos — 28/11
 - [x] Preservar a seleção confirmada em Ir e impedir reinicialização pelo cabeçalho; presets consultam os limites da própria loja antes de confirmar.
 - [x] Compartilhar datas nos resumos conectados, Ads, cancelamentos e produtos; filtrar os indicadores históricos e Flex, sem substituir ausência por outro período. Estados atuais e modelos de janela própria permanecem identificados, sem histórico inventado.

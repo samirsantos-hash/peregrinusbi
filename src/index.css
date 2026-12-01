@@ -1797,7 +1797,7 @@ html body .peregrinus-panel .sinergia-operacional td { box-shadow: none; }
 
 /* Design-system reference: one authoritative material for every protected surface.
    Home retains its existing access styles; portals inherit only on panel pages. */
-body:not(:has(.peregrinus-panel)) .glass-card {
+body:not(.painel-ativo) .glass-card {
   background: var(--vidro-fundo) !important;
   border: 1px solid var(--vidro-borda) !important;
   border-radius: 20px !important;
@@ -1807,19 +1807,19 @@ body:not(:has(.peregrinus-panel)) .glass-card {
   transform: none !important;
   transition: transform 200ms var(--curva-rapida), opacity 160ms var(--curva-rapida);
 }
-body:not(:has(.peregrinus-panel)) .glass-card::before,
-body:not(:has(.peregrinus-panel)) .glass-card::after { content: none !important; display: none !important; }
+body:not(.painel-ativo) .glass-card::before,
+body:not(.painel-ativo) .glass-card::after { content: none !important; display: none !important; }
 @media (hover: hover) and (pointer: fine) {
-  body:not(:has(.peregrinus-panel)) .glass-card:hover {
+  body:not(.painel-ativo) .glass-card:hover {
     border-color: hsl(var(--panel-positive) / .35) !important;
     box-shadow: var(--panel-shadow), 0 0 0 1px hsl(var(--panel-positive) / .1), 0 24px 50px -20px hsl(var(--panel-brand) / .25) !important;
     transform: translateY(-2px) !important;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  body:not(:has(.peregrinus-panel)) .glass-card { transform: none !important; }
+  body:not(.painel-ativo) .glass-card { transform: none !important; }
 }
-body:has(.peregrinus-panel) {
+body.painel-ativo {
   --panel-card-radius: 24px;
   --panel-control-radius: 8px;
   --panel-backdrop: blur(19px) saturate(140%);
@@ -1843,7 +1843,7 @@ body:has(.peregrinus-panel) {
   --panel-tooltip: hsl(var(--panel-surface) / .94);
   background: hsl(var(--panel-canvas));
 }
-html.light body:has(.peregrinus-panel) {
+html.light body.painel-ativo {
   /* Light adaptation of the catalogue material, scoped away from Home. */
   --panel-canvas: 150 10% 91%;
   --panel-surface: 150 10% 98%;
@@ -1890,8 +1890,8 @@ html.light body:has(.peregrinus-panel) {
   background: var(--panel-canvas-texture), var(--panel-canvas-light), hsl(var(--panel-canvas));
   background-attachment: fixed;
 }
-html.light:has(.peregrinus-panel),
-html.light:has(.peregrinus-panel) #root {
+html.light.painel-ativo,
+html.light.painel-ativo #root {
   background: transparent;
 }
 html.light body .peregrinus-panel .resumo-visual-ref {
@@ -1914,7 +1914,7 @@ html.light body .peregrinus-panel .ds-seta-ruim {
   color: hsl(var(--panel-negative));
   background: hsl(var(--panel-negative) / .07);
 }
-html.light body:has(.peregrinus-panel) ::selection {
+html.light body.painel-ativo ::selection {
   background: hsl(var(--panel-brand) / .18);
   color: hsl(var(--panel-text));
 }
@@ -1983,7 +1983,7 @@ html body .peregrinus-panel :is([role="tab"][data-state="active"],.panel-nav-ite
 }
 html body .peregrinus-panel :is([role="tab"],.panel-nav-item):hover { color: hsl(var(--panel-positive)); }
 /* Same controls inside Radix portals: page-scoped, not applied to Home. */
-:is(.peregrinus-panel, body:has(.peregrinus-panel) [role="dialog"], body:has(.peregrinus-panel) [data-radix-popper-content-wrapper]) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select,button[role="combobox"]) {
+:is(.peregrinus-panel, body.painel-ativo [role="dialog"], body.painel-ativo [data-radix-popper-content-wrapper]) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select,button[role="combobox"]) {
   border: 1px solid var(--panel-stroke);
   background: var(--panel-fill-nested);
   color: hsl(var(--panel-text));
@@ -1991,26 +1991,26 @@ html body .peregrinus-panel :is([role="tab"],.panel-nav-item):hover { color: hsl
   box-shadow: none;
   transition: opacity 160ms var(--curva-rapida);
 }
-:is(.peregrinus-panel, body:has(.peregrinus-panel) [role="dialog"], body:has(.peregrinus-panel) [data-radix-popper-content-wrapper]) :is(input,textarea,select,button[role="combobox"]):focus {
+:is(.peregrinus-panel, body.painel-ativo [role="dialog"], body.painel-ativo [data-radix-popper-content-wrapper]) :is(input,textarea,select,button[role="combobox"]):focus {
   border-color: hsl(var(--panel-brand) / .45);
   box-shadow: var(--panel-focus-shadow);
 }
-:is(.peregrinus-panel, body:has(.peregrinus-panel) [role="dialog"], body:has(.peregrinus-panel) [data-radix-popper-content-wrapper]) [data-ui-button] {
+:is(.peregrinus-panel, body.painel-ativo [role="dialog"], body.painel-ativo [data-radix-popper-content-wrapper]) [data-ui-button] {
   border-radius: var(--panel-control-radius);
   letter-spacing: 0;
   transition: transform 160ms var(--curva-rapida), opacity 160ms var(--curva-rapida);
 }
-:is(.peregrinus-panel, body:has(.peregrinus-panel) [role="dialog"]) [data-ui-button="default"] {
+:is(.peregrinus-panel, body.painel-ativo [role="dialog"]) [data-ui-button="default"] {
   background: hsl(var(--panel-action));
   border: 1px solid hsl(var(--panel-brand) / .45);
   color: hsl(var(--panel-white));
   box-shadow: inset 0 1px 0 hsl(var(--panel-white) / .12), 0 4px 14px hsl(var(--panel-brand) / .12);
 }
-:is(.peregrinus-panel, body:has(.peregrinus-panel) [role="dialog"]) [data-ui-button="default"]::before,
-:is(.peregrinus-panel, body:has(.peregrinus-panel) [role="dialog"]) [data-ui-button="default"]::after { content: none; }
-:is(.peregrinus-panel, body:has(.peregrinus-panel) [role="dialog"]) [data-ui-button="outline"] { border-color: var(--panel-stroke); background: var(--panel-fill-nested); }
-:is(.peregrinus-panel, body:has(.peregrinus-panel) [role="dialog"]) [data-ui-button="default"]:hover { box-shadow: var(--panel-focus-shadow), 0 8px 24px -12px hsl(var(--panel-brand) / .45); }
-body:has(.peregrinus-panel) :is([role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],[data-radix-popper-content-wrapper] > div) {
+:is(.peregrinus-panel, body.painel-ativo [role="dialog"]) [data-ui-button="default"]::before,
+:is(.peregrinus-panel, body.painel-ativo [role="dialog"]) [data-ui-button="default"]::after { content: none; }
+:is(.peregrinus-panel, body.painel-ativo [role="dialog"]) [data-ui-button="outline"] { border-color: var(--panel-stroke); background: var(--panel-fill-nested); }
+:is(.peregrinus-panel, body.painel-ativo [role="dialog"]) [data-ui-button="default"]:hover { box-shadow: var(--panel-focus-shadow), 0 8px 24px -12px hsl(var(--panel-brand) / .45); }
+body.painel-ativo :is([role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],[data-radix-popper-content-wrapper] > div) {
   background: var(--panel-tooltip) !important;
   color: hsl(var(--panel-text));
   border: 1px solid var(--panel-stroke) !important;
@@ -2059,7 +2059,7 @@ html body .peregrinus-panel .recharts-default-tooltip { background: var(--panel-
 }
 html:not(.dark) .chuva-painel { display: none; }
 html.dark body .peregrinus-panel { background-color: transparent !important; }
-html.dark body:has(.chuva-painel) { background-color: #050505; }
+html.dark body.chuva-ativa { background-color: #050505; }
 html.dark .peregrinus-panel > :not(.chuva-painel):not(.painel-ambiente) { position: relative; z-index: 1; }
 
 /* Reference typography: clean strokes and stable, container-sized numbers. */
@@ -2200,7 +2200,7 @@ html body .peregrinus-panel .resumo-visual-ref > :is(section, div) > header h3 {
 }
 
 /* Apple Design: panel-only materials and interaction hierarchy. Home is untouched. */
-body:has(.peregrinus-panel) {
+body.painel-ativo {
   --panel-backdrop: blur(24px) saturate(150%);
   --panel-environment-deep: 157 52% 7%;
   --panel-environment-mid: 156 55% 13%;
@@ -2220,7 +2220,7 @@ body:has(.peregrinus-panel) {
   --panel-motion-press: 100ms;
   --panel-motion-surface: 240ms;
 }
-html.light body:has(.peregrinus-panel) {
+html.light body.painel-ativo {
   --panel-environment-fill: linear-gradient(125deg, hsl(var(--panel-canvas)), hsl(var(--panel-brand) / .08), hsl(var(--panel-canvas)));
   --panel-environment-mist: linear-gradient(118deg, transparent, hsl(var(--panel-white) / .55) 35%, transparent 65%, hsl(var(--panel-brand) / .06));
   --panel-rain-color: hsl(var(--panel-action) / .3);
@@ -2233,13 +2233,13 @@ html.light body:has(.peregrinus-panel) {
   --panel-tooltip: hsl(var(--panel-surface) / .94);
   --panel-scrim: hsl(var(--panel-black) / .3);
 }
-:is(.peregrinus-panel, body:has(.peregrinus-panel) [role="dialog"], body:has(.peregrinus-panel) [role="alertdialog"], body:has(.peregrinus-panel) [data-radix-popper-content-wrapper]) {
+:is(.peregrinus-panel, body.painel-ativo [role="dialog"], body.painel-ativo [role="alertdialog"], body.painel-ativo [data-radix-popper-content-wrapper]) {
   font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   font-optical-sizing: auto;
   font-kerning: normal;
   font-synthesis: none;
 }
-:is(.peregrinus-panel, body:has(.peregrinus-panel) [role="dialog"], body:has(.peregrinus-panel) [role="alertdialog"], body:has(.peregrinus-panel) [data-radix-popper-content-wrapper]) :is(button,input,textarea,select,label,h1,h2,h3,h4,p,span) {
+:is(.peregrinus-panel, body.painel-ativo [role="dialog"], body.painel-ativo [role="alertdialog"], body.painel-ativo [data-radix-popper-content-wrapper]) :is(button,input,textarea,select,label,h1,h2,h3,h4,p,span) {
   font-family: inherit;
   letter-spacing: 0;
 }
@@ -2259,27 +2259,27 @@ html body .peregrinus-panel :is(.panel-topbar,.panel-sidebar,.cart-header,.cart-
   -webkit-backdrop-filter: var(--panel-backdrop);
   box-shadow: var(--panel-shadow);
 }
-body:has(.peregrinus-panel) :is(.panel-sidebar,[data-ui-surface="sheet"].painel-navigation) nav > div:first-child > div > p {
+body.painel-ativo :is(.panel-sidebar,[data-ui-surface="sheet"].painel-navigation) nav > div:first-child > div > p {
   font-size: var(--panel-type-label);
   line-height: 1.5;
   margin-bottom: 8px;
   text-transform: none;
 }
-body:has(.peregrinus-panel) [data-ui-surface="sheet"].painel-navigation {
+body.painel-ativo [data-ui-surface="sheet"].painel-navigation {
   background: var(--panel-nav-fill) !important;
 }
-body:has(.peregrinus-panel) [data-ui-surface="sheet"] .panel-nav-item {
+body.painel-ativo [data-ui-surface="sheet"] .panel-nav-item {
   color: hsl(var(--panel-text-secondary));
   background: transparent;
   border: 1px solid transparent;
   border-radius: var(--panel-control-radius);
 }
-body:has(.peregrinus-panel) [data-ui-surface="sheet"] .panel-nav-item[aria-current="page"] {
+body.painel-ativo [data-ui-surface="sheet"] .panel-nav-item[aria-current="page"] {
   color: hsl(var(--panel-positive)) !important;
   background: var(--panel-active-fill) !important;
   border-color: var(--panel-active-edge);
 }
-body:has(.peregrinus-panel) [data-ui-surface="sheet"] .panel-nav-item[aria-current="page"] > span[aria-hidden] { display: none; }
+body.painel-ativo [data-ui-surface="sheet"] .panel-nav-item[aria-current="page"] > span[aria-hidden] { display: none; }
 html body .peregrinus-panel :is(h1:not(.panel-section-title),.ds-titulo-pagina) {
   font-size: var(--panel-type-page-title);
   line-height: var(--panel-type-page-leading);
@@ -2297,31 +2297,31 @@ html body .peregrinus-panel :is(table td,table th) {
 }
 html body .peregrinus-panel table th { font-weight: 500; }
 /* Press feedback starts on pointer-down. No input is locked during transitions. */
-:is(.peregrinus-panel, body:has(.peregrinus-panel) [role="dialog"], body:has(.peregrinus-panel) [role="alertdialog"], body:has(.peregrinus-panel) [data-radix-popper-content-wrapper]) :is([data-ui-button],button[role="tab"],.panel-nav-item,.cart-tabbtn) {
+:is(.peregrinus-panel, body.painel-ativo [role="dialog"], body.painel-ativo [role="alertdialog"], body.painel-ativo [data-radix-popper-content-wrapper]) :is([data-ui-button],button[role="tab"],.panel-nav-item,.cart-tabbtn) {
   transition: transform var(--panel-motion-press) var(--curva-rapida), opacity 160ms var(--curva-rapida) !important;
   touch-action: manipulation;
 }
-:is(.peregrinus-panel, body:has(.peregrinus-panel) [role="dialog"], body:has(.peregrinus-panel) [role="alertdialog"]) :is([data-ui-button],button[role="tab"],.panel-nav-item,.cart-tabbtn):active:not(:disabled) {
+:is(.peregrinus-panel, body.painel-ativo [role="dialog"], body.painel-ativo [role="alertdialog"]) :is([data-ui-button],button[role="tab"],.panel-nav-item,.cart-tabbtn):active:not(:disabled) {
   transform: scale(.98);
   opacity: .85;
 }
-body:has(.peregrinus-panel) :is([role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],[role="tooltip"],[data-radix-popper-content-wrapper] > div) {
+body.painel-ativo :is([role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],[role="tooltip"],[data-radix-popper-content-wrapper] > div) {
   backdrop-filter: var(--panel-backdrop);
   -webkit-backdrop-filter: var(--panel-backdrop);
   box-shadow: var(--panel-shadow);
   color: hsl(var(--panel-text));
 }
-body:has(.peregrinus-panel) :is([role="dialog"],[role="alertdialog"]) {
+body.painel-ativo :is([role="dialog"],[role="alertdialog"]) {
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-body:has(.peregrinus-panel) [data-ui-overlay] {
+body.painel-ativo [data-ui-overlay] {
   background: var(--panel-scrim);
   backdrop-filter: blur(4px);
   animation-duration: 160ms;
 }
-body:has(.peregrinus-panel) [data-ui-surface="dialog"] {
+body.painel-ativo [data-ui-surface="dialog"] {
   animation-duration: var(--panel-motion-surface);
   animation-timing-function: var(--curva-rapida);
   --tw-enter-translate-x: 0;
@@ -2329,21 +2329,21 @@ body:has(.peregrinus-panel) [data-ui-surface="dialog"] {
   --tw-exit-translate-x: 0;
   --tw-exit-translate-y: 0;
 }
-body:has(.peregrinus-panel) [data-ui-surface="sheet"] {
+body.painel-ativo [data-ui-surface="sheet"] {
   animation-duration: var(--panel-motion-surface);
   animation-timing-function: var(--curva-rapida);
   transition-property: transform, opacity;
   max-height: 100dvh;
 }
-body:has(.peregrinus-panel) [data-ui-surface="sheet"][data-side="left"] { border-radius: 0 16px 16px 0 !important; }
-body:has(.peregrinus-panel) [data-ui-surface="sheet"][data-side="right"] { border-radius: 16px 0 0 16px !important; }
+body.painel-ativo [data-ui-surface="sheet"][data-side="left"] { border-radius: 0 16px 16px 0 !important; }
+body.painel-ativo [data-ui-surface="sheet"][data-side="right"] { border-radius: 16px 0 0 16px !important; }
 @media (pointer: coarse) {
-  :is(.peregrinus-panel, body:has(.peregrinus-panel) [role="dialog"], body:has(.peregrinus-panel) [role="alertdialog"]) :is([data-ui-button],button[role="tab"],.panel-nav-item) { min-height: 44px; }
+  :is(.peregrinus-panel, body.painel-ativo [role="dialog"], body.painel-ativo [role="alertdialog"]) :is([data-ui-button],button[role="tab"],.panel-nav-item) { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html body .peregrinus-panel :is(.animate-in,.animate-pulse,.glass-card,.ds-kpi,.noite-vidro,.panel-skeleton) { animation: none !important; }
-  :is(.peregrinus-panel, body:has(.peregrinus-panel) [role="dialog"], body:has(.peregrinus-panel) [role="alertdialog"]) :is([data-ui-button],button[role="tab"],.panel-nav-item,.cart-tabbtn):active { transform: none !important; }
-  body:has(.peregrinus-panel) :is([data-ui-surface],[data-ui-overlay],[data-radix-popper-content-wrapper] > div) {
+  :is(.peregrinus-panel, body.painel-ativo [role="dialog"], body.painel-ativo [role="alertdialog"]) :is([data-ui-button],button[role="tab"],.panel-nav-item,.cart-tabbtn):active { transform: none !important; }
+  body.painel-ativo :is([data-ui-surface],[data-ui-overlay],[data-radix-popper-content-wrapper] > div) {
     --tw-enter-translate-x: 0 !important; --tw-enter-translate-y: 0 !important;
     --tw-exit-translate-x: 0 !important; --tw-exit-translate-y: 0 !important;
     --tw-enter-scale: 1 !important; --tw-exit-scale: 1 !important;
@@ -2351,7 +2351,7 @@ body:has(.peregrinus-panel) [data-ui-surface="sheet"][data-side="right"] { borde
   }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  body:has(.peregrinus-panel) {
+  body.painel-ativo {
     --panel-fill: hsl(var(--panel-surface));
     --panel-fill-hover: hsl(var(--panel-surface));
     --panel-fill-nested: hsl(var(--panel-raised));
@@ -2365,7 +2365,7 @@ body:has(.peregrinus-panel) [data-ui-surface="sheet"][data-side="right"] { borde
 /* Padrões existentes no HTML: navegação rounded-xl, busca rounded-lg e uma
    única superfície por tabela. Mantém vidro, tipografia e identidade Peregrinus. */
 html body .peregrinus-panel .panel-nav-item,
-body:has(.peregrinus-panel) .painel-navigation .panel-nav-item {
+body.painel-ativo .painel-navigation .panel-nav-item {
   border-radius: 12px;
 }
 html body .peregrinus-panel input[type="search"],
@@ -2401,8 +2401,8 @@ html body .peregrinus-panel .sinergia-operacional td {
   from { transform: translate(-3%, 2%); opacity: .65; }
   to { transform: translate(3%, -2%); opacity: 1; }
 }
-body:has(.peregrinus-panel) .chuva-painel { background: transparent; opacity: .45; overflow: clip; contain: paint; }
-body:has(.peregrinus-panel) .chuva-painel .cadence-rain-bg__fade { display: none; }
+body.painel-ativo .chuva-painel { background: transparent; opacity: .45; overflow: clip; contain: paint; }
+body.painel-ativo .chuva-painel .cadence-rain-bg__fade { display: none; }
 @media (prefers-reduced-motion: reduce) { .painel-ambiente-fumaca { animation: none; } }
 
 /* Peregrinus_html_final.zip: canonical Ledger specimens. Panel only. */
@@ -2414,7 +2414,7 @@ body:has(.peregrinus-panel) .chuva-painel .cadence-rain-bg__fade { display: none
   font-display: swap;
 }
 
-html body:has(.peregrinus-panel) {
+html body.painel-ativo {
   --panel-canvas: 0 0% 0%;
   --panel-surface: 225 17% 5%; /* #0A0B0E */
   --panel-raised: 228 12% 8%; /* #121317 */
@@ -2445,7 +2445,7 @@ html body:has(.peregrinus-panel) {
   --panel-rain-color: hsl(var(--panel-positive) / .25);
   background: hsl(var(--panel-canvas));
 }
-html.light body:has(.peregrinus-panel) {
+html.light body.painel-ativo {
   --panel-canvas: 0 0% 98%;
   --panel-surface: 0 0% 100%;
   --panel-raised: 0 0% 96%;
@@ -2465,7 +2465,7 @@ html.light body:has(.peregrinus-panel) {
   --panel-environment-fill: linear-gradient(125deg, hsl(var(--panel-canvas)), hsl(var(--panel-brand) / .06), hsl(var(--panel-canvas)));
 }
 html body .peregrinus-panel.peregrinus-panel,
-html body:has(.peregrinus-panel) :is([role="dialog"],[role="alertdialog"],[data-radix-popper-content-wrapper],[data-ui-surface],[role="tooltip"]) {
+html body.painel-ativo :is([role="dialog"],[role="alertdialog"],[data-radix-popper-content-wrapper],[data-ui-surface],[role="tooltip"]) {
   font-family: var(--panel-font-sans);
   font-size: var(--panel-type-body);
   line-height: var(--panel-type-body-leading);
@@ -2506,7 +2506,7 @@ html body .peregrinus-panel.peregrinus-panel .panel-sidebar nav > div:first-chil
 html body .peregrinus-panel.peregrinus-panel .panel-nav-item { font-size: 14px; gap: 12px; border-radius: 12px; }
 html body .peregrinus-panel.peregrinus-panel .panel-sidebar button[aria-current="page"],
 html body .peregrinus-panel.peregrinus-panel .panel-nav-item[aria-expanded="true"],
-html body:has(.peregrinus-panel) .painel-navigation button[aria-current="page"] {
+html body.painel-ativo .painel-navigation button[aria-current="page"] {
   background: var(--panel-active-fill) !important; color: hsl(var(--panel-text)) !important;
   border: 1px solid var(--panel-active-edge);
 }
@@ -2535,8 +2535,8 @@ html body .peregrinus-panel.peregrinus-panel .resumo-visual-ref .kpi-vidro .kpi-
   font-size: var(--panel-type-summary-number) !important; font-weight: 600; line-height: 36px;
 }
 html body .peregrinus-panel.peregrinus-panel :is(.ds-numero-focal,.ds-numero-sec,.metric-value) { font-weight: 600; }
-html body:has(.peregrinus-panel) [data-ui-surface].listing-detail-sheet { border-radius: 0 !important; }
-html body:has(.peregrinus-panel) .listing-detail-sheet h2 { font-size: 24px; line-height: 32px; font-weight: 300; }
+html body.painel-ativo [data-ui-surface].listing-detail-sheet { border-radius: 0 !important; }
+html body.painel-ativo .listing-detail-sheet h2 { font-size: 24px; line-height: 32px; font-weight: 300; }
 html body .peregrinus-panel.peregrinus-panel :is(input,textarea,select,button[role="combobox"]) { border-radius: 8px; backdrop-filter: none; }
 /* Portfolio rows fill the available tracks; numeric values remain indivisible. */
 html body .peregrinus-panel .carteira-leitura {
@@ -2624,7 +2624,7 @@ html body .auth-glass.glass-card {
   backdrop-filter: var(--reference-glass-backdrop) !important;
   -webkit-backdrop-filter: var(--reference-glass-backdrop) !important;
 }
-html.light body:has(.peregrinus-panel) {
+html.light body.painel-ativo {
   --panel-fill: var(--reference-glass-fill);
   --panel-nav-fill: var(--reference-glass-fill);
   --panel-shadow: var(--reference-glass-shadow);
@@ -2680,7 +2680,7 @@ html body .peregrinus-panel.peregrinus-panel :is(.glass-card,.ds-glass-surface,.
   -webkit-backdrop-filter: none !important;
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  html body:has(.peregrinus-panel) {
+  html body.painel-ativo {
     --panel-fill: hsl(var(--panel-surface));
     --panel-nav-fill: hsl(var(--panel-surface));
     --panel-backdrop: none;
@@ -2747,7 +2747,7 @@ html body .peregrinus-panel.peregrinus-panel [data-card-interactive]:focus-visib
 
 /* Motion from the HTML reference, scoped to the panel and its portals.
    Intro keeps the original 800ms rhythm; live charts never loop or disappear. */
-body:has(.peregrinus-panel) {
+body.painel-ativo {
   --panel-motion-intro: 800ms;
   --panel-motion-micro: 160ms;
   --panel-motion-menu: 220ms;
@@ -2777,7 +2777,7 @@ html body .peregrinus-panel [data-ui-motion="accordion"][data-state="open"] > di
   animation: panel-content-in var(--panel-motion-surface) var(--curva-rapida);
 }
 html body .peregrinus-panel :is(button,a[href],[role="button"],[role="tab"],[role="option"],[role="menuitem"],summary),
-body:has(.peregrinus-panel) :is([data-ui-surface],[data-radix-popper-content-wrapper]) :is(button,[role="option"],[role="menuitem"],summary) {
+body.painel-ativo :is([data-ui-surface],[data-radix-popper-content-wrapper]) :is(button,[role="option"],[role="menuitem"],summary) {
   transition: transform var(--panel-motion-micro) var(--curva-rapida), opacity var(--panel-motion-micro) var(--curva-rapida);
 }
 html body .peregrinus-panel :is(button,[role="button"],[role="tab"],summary):active:not(:disabled):not([aria-disabled="true"]) {
@@ -2792,7 +2792,7 @@ html body .peregrinus-panel :is(button,[role="button"],[role="tab"],summary):act
   }
 }
 /* Keep Radix's existing centering and sheet direction; normalize its animation variables. */
-body:has(.peregrinus-panel) :is([data-ui-surface="popover"],[data-ui-surface="menu"]) {
+body.painel-ativo :is([data-ui-surface="popover"],[data-ui-surface="menu"]) {
   animation-duration: var(--panel-motion-menu) !important;
   animation-timing-function: var(--curva-rapida) !important;
   --tw-enter-scale: .98;
@@ -2802,25 +2802,25 @@ body:has(.peregrinus-panel) :is([data-ui-surface="popover"],[data-ui-surface="me
   --tw-exit-translate-x: 0;
   --tw-exit-translate-y: 4px;
 }
-body:has(.peregrinus-panel) :is([data-ui-surface="dialog"],[data-ui-surface="sheet"]) {
+body.painel-ativo :is([data-ui-surface="dialog"],[data-ui-surface="sheet"]) {
   animation-duration: var(--panel-motion-surface) !important;
   animation-timing-function: var(--curva-rapida) !important;
 }
-body:has(.peregrinus-panel) [data-ui-surface][data-state="closed"] { animation-duration: var(--panel-motion-micro) !important; }
+body.painel-ativo [data-ui-surface][data-state="closed"] { animation-duration: var(--panel-motion-micro) !important; }
 @media (prefers-reduced-motion: reduce) {
   html body .peregrinus-panel *, html body .peregrinus-panel *::before, html body .peregrinus-panel *::after,
-  body:has(.peregrinus-panel) :is([data-ui-surface],[data-ui-overlay],[data-radix-popper-content-wrapper]) * {
+  body.painel-ativo :is([data-ui-surface],[data-ui-overlay],[data-radix-popper-content-wrapper]) * {
     animation: none !important;
     transition: none !important;
   }
-  body:has(.peregrinus-panel) :is([data-ui-surface],[data-ui-overlay],[data-radix-popper-content-wrapper]) { animation: none !important; transition: none !important; }
+  body.painel-ativo :is([data-ui-surface],[data-ui-overlay],[data-radix-popper-content-wrapper]) { animation: none !important; transition: none !important; }
   html body .peregrinus-panel.peregrinus-panel [data-motion-reveal][data-motion-reveal] { animation: none !important; translate: none !important; }
   html body .peregrinus-panel :is(button,[role="button"],summary) > svg.lucide { translate: none !important; }
 }
 
 /* Actions: compact dashboard controls, not the promotional hero/carousel.
    Static materials and opacity-only highlight preserve the motion budget. */
-body:has(.peregrinus-panel) {
+body.painel-ativo {
   --panel-action-fill: linear-gradient(135deg, hsl(var(--panel-brand)), hsl(var(--panel-action)));
   --panel-action-shadow: inset 0 1px 0 hsl(var(--panel-white) / .16), 0 4px 14px hsl(var(--panel-brand) / .16);
   --panel-action-highlight: hsl(var(--panel-white) / .1);
@@ -2828,25 +2828,25 @@ body:has(.peregrinus-panel) {
   --panel-quiet-hover: hsl(var(--panel-white) / .1);
   --panel-action-edge: hsl(var(--panel-white) / .1);
 }
-html.light body:has(.peregrinus-panel) {
+html.light body.painel-ativo {
   --panel-action-fill: linear-gradient(135deg, hsl(var(--panel-action)), hsl(var(--panel-action)));
   --panel-quiet-fill: hsl(var(--panel-white) / .3);
   --panel-quiet-hover: hsl(var(--panel-white) / .6);
   --panel-action-edge: hsl(var(--panel-black) / .12);
 }
-:is(.peregrinus-panel, body:has(.peregrinus-panel) :is([data-ui-surface],[data-radix-popper-content-wrapper])) [data-ui-button] {
+:is(.peregrinus-panel, body.painel-ativo :is([data-ui-surface],[data-radix-popper-content-wrapper])) [data-ui-button] {
   position: relative;
   isolation: isolate;
   border-radius: var(--panel-control-radius);
   letter-spacing: 0;
 }
-html body :is(.peregrinus-panel, body:has(.peregrinus-panel) :is([data-ui-surface],[data-radix-popper-content-wrapper])) [data-ui-button="default"] {
+html body :is(.peregrinus-panel, body.painel-ativo :is([data-ui-surface],[data-radix-popper-content-wrapper])) [data-ui-button="default"] {
   background: var(--panel-action-fill);
   color: hsl(var(--panel-white));
   border: 1px solid hsl(var(--panel-brand) / .45);
   box-shadow: var(--panel-action-shadow);
 }
-html body :is(.peregrinus-panel, body:has(.peregrinus-panel) :is([data-ui-surface],[data-radix-popper-content-wrapper])) [data-ui-button="default"]::after {
+html body :is(.peregrinus-panel, body.painel-ativo :is([data-ui-surface],[data-radix-popper-content-wrapper])) [data-ui-button="default"]::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -2856,38 +2856,38 @@ html body :is(.peregrinus-panel, body:has(.peregrinus-panel) :is([data-ui-surfac
   opacity: 0;
   transition: opacity var(--panel-motion-micro) var(--curva-rapida);
 }
-:is(.peregrinus-panel, body:has(.peregrinus-panel) :is([data-ui-surface],[data-radix-popper-content-wrapper])) [data-ui-button]:is([data-ui-button="outline"],[data-ui-button="secondary"],[data-ui-button="ghost"]) {
+:is(.peregrinus-panel, body.painel-ativo :is([data-ui-surface],[data-radix-popper-content-wrapper])) [data-ui-button]:is([data-ui-button="outline"],[data-ui-button="secondary"],[data-ui-button="ghost"]) {
   background: var(--panel-quiet-fill);
   border: 1px solid var(--panel-action-edge);
 }
-:is(.peregrinus-panel, body:has(.peregrinus-panel) :is([data-ui-surface],[data-radix-popper-content-wrapper])) [data-ui-button]:is([aria-pressed="true"],[aria-expanded="true"],[data-state="on"]) {
+:is(.peregrinus-panel, body.painel-ativo :is([data-ui-surface],[data-radix-popper-content-wrapper])) [data-ui-button]:is([aria-pressed="true"],[aria-expanded="true"],[data-state="on"]) {
   background: var(--panel-active-fill);
   border-color: var(--panel-active-edge);
   color: hsl(var(--panel-positive));
 }
-:is(.peregrinus-panel, body:has(.peregrinus-panel) :is([data-ui-surface],[data-radix-popper-content-wrapper])) [data-ui-button]:focus-visible {
+:is(.peregrinus-panel, body.painel-ativo :is([data-ui-surface],[data-radix-popper-content-wrapper])) [data-ui-button]:focus-visible {
   outline: 2px solid hsl(var(--panel-brand));
   outline-offset: 3px;
 }
-:is(.peregrinus-panel, body:has(.peregrinus-panel) :is([data-ui-surface],[data-radix-popper-content-wrapper])) [data-ui-button]:is(:disabled,[aria-disabled="true"]) {
+:is(.peregrinus-panel, body.painel-ativo :is([data-ui-surface],[data-radix-popper-content-wrapper])) [data-ui-button]:is(:disabled,[aria-disabled="true"]) {
   opacity: .5;
   pointer-events: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  html body :is(.peregrinus-panel, body:has(.peregrinus-panel) :is([data-ui-surface],[data-radix-popper-content-wrapper])) [data-ui-button="default"]:hover:not(:disabled):not([aria-disabled="true"]) { box-shadow: var(--panel-action-shadow); }
-  html body :is(.peregrinus-panel, body:has(.peregrinus-panel) :is([data-ui-surface],[data-radix-popper-content-wrapper])) [data-ui-button="default"]:hover:not(:disabled):not([aria-disabled="true"])::after { opacity: 1; }
-  :is(.peregrinus-panel, body:has(.peregrinus-panel) :is([data-ui-surface],[data-radix-popper-content-wrapper])) [data-ui-button]:is([data-ui-button="outline"],[data-ui-button="secondary"],[data-ui-button="ghost"]):hover:not(:disabled):not([aria-disabled="true"]):not([aria-pressed="true"]):not([aria-expanded="true"]):not([data-state="on"]) {
+  html body :is(.peregrinus-panel, body.painel-ativo :is([data-ui-surface],[data-radix-popper-content-wrapper])) [data-ui-button="default"]:hover:not(:disabled):not([aria-disabled="true"]) { box-shadow: var(--panel-action-shadow); }
+  html body :is(.peregrinus-panel, body.painel-ativo :is([data-ui-surface],[data-radix-popper-content-wrapper])) [data-ui-button="default"]:hover:not(:disabled):not([aria-disabled="true"])::after { opacity: 1; }
+  :is(.peregrinus-panel, body.painel-ativo :is([data-ui-surface],[data-radix-popper-content-wrapper])) [data-ui-button]:is([data-ui-button="outline"],[data-ui-button="secondary"],[data-ui-button="ghost"]):hover:not(:disabled):not([aria-disabled="true"]):not([aria-pressed="true"]):not([aria-expanded="true"]):not([data-state="on"]) {
     background: var(--panel-quiet-hover);
     color: hsl(var(--panel-text));
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  html body :is(.peregrinus-panel, body:has(.peregrinus-panel) :is([data-ui-surface],[data-radix-popper-content-wrapper])) [data-ui-button]::after { transition: none !important; }
+  html body :is(.peregrinus-panel, body.painel-ativo :is([data-ui-surface],[data-radix-popper-content-wrapper])) [data-ui-button]::after { transition: none !important; }
 }
 
 /* Typography from the operational specimens: no marketing display sizes,
    compressed tracking or changes to the original wordmark/access screen. */
-body:has(.peregrinus-panel) {
+body.painel-ativo {
   --panel-font-sans: "Geist Reference", ui-sans-serif, system-ui, sans-serif;
   --panel-type-caption: 12px;
   --panel-type-caption-leading: 18px;
@@ -2896,7 +2896,7 @@ body:has(.peregrinus-panel) {
   --panel-type-group: 11px;
 }
 html body .peregrinus-panel.peregrinus-panel :is(.font-sans,.font-display,.font-mono,.ds-corpo,.ds-rotulo,.ds-nota),
-html body:has(.peregrinus-panel) :is([data-ui-surface],[data-radix-popper-content-wrapper],[role="tooltip"]) :is(.font-sans,.font-display,.font-mono,[data-ui-typography]) {
+html body.painel-ativo :is([data-ui-surface],[data-radix-popper-content-wrapper],[role="tooltip"]) :is(.font-sans,.font-display,.font-mono,[data-ui-typography]) {
   font-family: var(--panel-font-sans);
   letter-spacing: 0;
 }
@@ -2934,7 +2934,7 @@ html body .peregrinus-panel.peregrinus-panel :is(.tnum,.tabular-nums,.font-mono,
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1, 'lnum' 1;
 }
-html body:has(.peregrinus-panel) [data-ui-surface] [data-ui-typography="title"] {
+html body.painel-ativo [data-ui-surface] [data-ui-typography="title"] {
   font-family: var(--panel-font-sans);
   font-size: var(--panel-type-section-title);
   line-height: var(--panel-type-section-leading);
@@ -2942,12 +2942,12 @@ html body:has(.peregrinus-panel) [data-ui-surface] [data-ui-typography="title"] 
   letter-spacing: 0;
   overflow-wrap: anywhere;
 }
-html body:has(.peregrinus-panel) [data-ui-surface].listing-detail-sheet [data-ui-typography="title"] {
+html body.painel-ativo [data-ui-surface].listing-detail-sheet [data-ui-typography="title"] {
   font-size: var(--panel-type-page-title);
   line-height: var(--panel-type-page-leading);
   font-weight: 300;
 }
-html body:has(.peregrinus-panel) [data-ui-surface] [data-ui-typography="description"] {
+html body.painel-ativo [data-ui-surface] [data-ui-typography="description"] {
   font-size: var(--panel-type-body);
   line-height: var(--panel-type-body-leading);
   font-weight: 400;
@@ -3922,7 +3922,7 @@ html body .ads-serie-chart.ads-serie-chart.ads-serie-chart.ads-serie-chart .ads-
 
 /* Expo-inspired web glass: navigation surfaces only. No native Expo runtime,
    SVG displacement, chart recoloring or extra filters on dense menu rows. */
-body:has(.peregrinus-panel) {
+body.painel-ativo {
   --expo-glass-fill: hsl(var(--panel-surface) / .42);
   --expo-glass-menu-fill: hsl(var(--panel-surface) / .76);
   --expo-glass-control-fill: hsl(var(--panel-white) / .045);
@@ -3936,7 +3936,7 @@ body:has(.peregrinus-panel) {
   --expo-glass-selected: hsl(var(--panel-brand) / .16);
   --expo-glass-action: hsl(var(--panel-action) / .94);
 }
-html:not(.dark) body:has(.peregrinus-panel) {
+html:not(.dark) body.painel-ativo {
   --expo-glass-fill: hsl(var(--panel-white) / .52);
   --expo-glass-menu-fill: hsl(var(--panel-white) / .86);
   --expo-glass-control-fill: hsl(var(--panel-white) / .4);
@@ -3948,7 +3948,7 @@ html:not(.dark) body:has(.peregrinus-panel) {
   --expo-glass-hover: hsl(var(--panel-black) / .055);
 }
 html body .peregrinus-panel.peregrinus-panel :is(.panel-topbar,.panel-filterbar,.panel-sidebar),
-html body:has(.peregrinus-panel) :is([data-ui-surface="popover"],[data-ui-surface="menu"],[data-ui-surface="select"]) {
+html body.painel-ativo :is([data-ui-surface="popover"],[data-ui-surface="menu"],[data-ui-surface="select"]) {
   background: var(--expo-glass-reflection), var(--expo-glass-fill) !important;
   border-color: var(--expo-glass-edge) !important;
   border-top-color: var(--expo-glass-top) !important;
@@ -3961,12 +3961,12 @@ html body .peregrinus-panel.peregrinus-panel .panel-filterbar {
   border-radius: var(--panel-control-radius);
   padding: 12px;
 }
-html body:has(.peregrinus-panel) :is([data-ui-surface="popover"],[data-ui-surface="menu"],[data-ui-surface="select"]) {
+html body.painel-ativo :is([data-ui-surface="popover"],[data-ui-surface="menu"],[data-ui-surface="select"]) {
   background: var(--expo-glass-reflection), var(--expo-glass-menu-fill) !important;
   border-radius: var(--panel-control-radius) !important;
   color: hsl(var(--panel-text));
 }
-html body :is(.peregrinus-panel,body:has(.peregrinus-panel) [data-ui-surface]) [data-ui-button]:not([data-ui-button="link"]):not([data-ui-button="destructive"]) {
+html body :is(.peregrinus-panel,body.painel-ativo [data-ui-surface]) [data-ui-button]:not([data-ui-button="link"]):not([data-ui-button="destructive"]) {
   background: var(--expo-glass-reflection), var(--expo-glass-control-fill);
   border: 1px solid var(--expo-glass-edge);
   border-top-color: var(--expo-glass-top);
@@ -3976,35 +3976,35 @@ html body :is(.peregrinus-panel,body:has(.peregrinus-panel) [data-ui-surface]) [
   -webkit-backdrop-filter: none !important;
   transition: transform 160ms var(--curva-rapida), opacity 160ms var(--curva-rapida);
 }
-html body :is(.peregrinus-panel,body:has(.peregrinus-panel) [data-ui-surface]) [data-ui-button="default"] {
+html body :is(.peregrinus-panel,body.painel-ativo [data-ui-surface]) [data-ui-button="default"] {
   background: var(--expo-glass-reflection), var(--expo-glass-action);
   color: hsl(var(--panel-white));
 }
-html body :is(.peregrinus-panel,body:has(.peregrinus-panel) [data-ui-surface]) [data-ui-button]:is([aria-pressed="true"],[aria-expanded="true"],[data-state="on"]):not([data-ui-button="destructive"]) {
+html body :is(.peregrinus-panel,body.painel-ativo [data-ui-surface]) [data-ui-button]:is([aria-pressed="true"],[aria-expanded="true"],[data-state="on"]):not([data-ui-button="destructive"]) {
   background: var(--expo-glass-reflection), var(--expo-glass-selected);
   border-color: hsl(var(--panel-brand) / .45);
   color: hsl(var(--panel-positive));
 }
-html body:has(.peregrinus-panel) [data-ui-surface] :is([role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="option"]):is([data-highlighted],[data-selected="true"]) {
+html body.painel-ativo [data-ui-surface] :is([role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="option"]):is([data-highlighted],[data-selected="true"]) {
   background: var(--expo-glass-hover);
   color: hsl(var(--panel-text));
 }
 @media (hover: hover) and (pointer: fine) {
-  html body :is(.peregrinus-panel,body:has(.peregrinus-panel) [data-ui-surface]) [data-ui-button]:is([data-ui-button="outline"],[data-ui-button="secondary"],[data-ui-button="ghost"]):hover:not(:disabled):not([aria-disabled="true"]):not([aria-pressed="true"]):not([aria-expanded="true"]) {
+  html body :is(.peregrinus-panel,body.painel-ativo [data-ui-surface]) [data-ui-button]:is([data-ui-button="outline"],[data-ui-button="secondary"],[data-ui-button="ghost"]):hover:not(:disabled):not([aria-disabled="true"]):not([aria-pressed="true"]):not([aria-expanded="true"]) {
     background: var(--expo-glass-reflection), var(--expo-glass-hover);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  html body :is(.peregrinus-panel,body:has(.peregrinus-panel) [data-ui-surface]) [data-ui-button] { transition: none; transform: none !important; }
+  html body :is(.peregrinus-panel,body.painel-ativo [data-ui-surface]) [data-ui-button] { transition: none; transform: none !important; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  body:has(.peregrinus-panel) {
+  body.painel-ativo {
     --expo-glass-fill: hsl(var(--panel-surface));
     --expo-glass-menu-fill: hsl(var(--panel-surface));
   }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  body:has(.peregrinus-panel) {
+  body.painel-ativo {
     --expo-glass-fill: hsl(var(--panel-surface));
     --expo-glass-menu-fill: hsl(var(--panel-surface));
     --expo-glass-control-fill: hsl(var(--panel-raised));

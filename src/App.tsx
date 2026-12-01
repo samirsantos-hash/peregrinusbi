@@ -18,6 +18,7 @@ import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import GuardaPermissao from '@/components/GuardaPermissao';
 import { useLocation } from 'react-router-dom';
 import { Loader2 } from "lucide-react";
+import { MarcaDocumento } from "@/components/ds/MarcaDocumento";
 import { useSessionTracker } from "@/hooks/useSessionTracker";
 import ArvorePaginas from '@/components/dashboard/ArvorePaginas';
 import { oauthReturnPath } from "@/lib/oauth-return-path";
@@ -93,6 +94,7 @@ function ProtectedRoute({ children, adminOnly = false }: { children: React.React
 
   return (
     <div className="peregrinus-panel min-w-0">
+      <MarcaDocumento classe="painel-ativo" />
       <ChuvaPainel />
       <div className="entrada-pagina">{permissao ? <GuardaPermissao permissao={permissao}>{['/anuncios', '/multilojas', '/perguntas', '/mercado', '/publicidade'].includes(pathname) ? <ArvorePaginas>{children}</ArvorePaginas> : children}</GuardaPermissao> : children}</div>
       <RodapeInstitucional />

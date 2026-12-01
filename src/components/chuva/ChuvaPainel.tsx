@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useIsFetching } from "@tanstack/react-query";
 import { AmbientePainel } from "./AmbientePainel";
+import { MarcaDocumento } from "@/components/ds/MarcaDocumento";
 import "./cadence-rain.css";
 import "./rainShaders.js";
 import "./rain.js";
@@ -30,5 +31,5 @@ function ChuvaAtiva({ saindo }: { saindo: boolean }) {
     const api = window.AsimovRain.mount(el);
     return () => api.destroy();
   }, []);
-  return <div ref={ref} className={`chuva-painel transition-opacity duration-500 ${saindo ? "opacity-0" : "opacity-100"}`} aria-hidden="true" />;
+  return <><MarcaDocumento classe="chuva-ativa" /><div ref={ref} className={`chuva-painel transition-opacity duration-500 ${saindo ? "opacity-0" : "opacity-100"}`} aria-hidden="true" /></>;
 }

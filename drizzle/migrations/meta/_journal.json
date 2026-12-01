@@ -253,6 +253,20 @@
       "when": 1795834914722,
       "tag": "0035_acelerar_resumos_carteira",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796136672753,
+      "tag": "0036_rls_contas_ml_uma_vez",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796136719666,
+      "tag": "0037_rls_checagens_uma_vez_restantes",
+      "breakpoints": true
     }
   ]
 }

@@ -51,8 +51,8 @@
 - Ads charts use sinergiaPublicidade: same-date totals, nullable Pearson ≥7, no causality, API/imports separate. Overview goal uses metaInvestimentoAds: paginated campaign costs on summary dates, gaps=null, financial tiers≠internal goal.
 - Monthly cancellation summaries use the own-store `ml-analise-loja` monthly mode with complete pagination and BRL order totals for both paid and cancelled orders; zero needs confirmed coverage, partial-month comparisons match elapsed days, and reputation rates never imply cancelled monetary values or refunds.
 - Panel rain; login ropes. Clips pair metrics. Campaign TACOS: same-date store revenue, gaps=null; no API/import blends. Flex uses scoped monthly rows, confirmed city, nullable coverage and same-store comparisons.
-- Query cache: user-scoped IndexedDB aggregates, 24h, purged on logout/access change; restore before routes, no blocking revalidation; >1s reports `resposta_lenta`.
+- Query cache: user IndexedDB aggregates, 24h, purged on logout/access change; no blocking revalidation; >1s logs `resposta_lenta`.
 - Every change runs `scripts/k6-publico.js` first (rules in docs/teste-carga-k6.md).
 - Client levels are checklist presets in src/lib/permissoes.ts; server RPCs still enforce.
 - Hot sorts need indexes; ML webhook events kept 30 days; repeat unread notices skipped (1 h).
-- Visited tabs stay mounted per store/period; switches use startTransition.
+- Visited tabs stay mounted on their own last subpage; no html/body `:has()` (MarcaDocumento); RLS uses `ml_contas_geriveis()`/SELECT-wrapped checks, once per query.
