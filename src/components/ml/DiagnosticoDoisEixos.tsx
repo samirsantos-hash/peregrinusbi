@@ -36,11 +36,14 @@ export default function DiagnosticoDoisEixos({ custId, contaId }: { custId: stri
     queryKey: ['diag-catalogo', contaId], enabled: !!contaId,
     queryFn: async () => {
       const sb = supabase as any;
-      const est = await sb.from('ml_listings_estado').select('pendentes, completo_em').eq('account_id', contaId).maybeSingle();
+      // As três leituras são independentes: em paralelo, não uma após a outra.
+      const [est, tipos, promo] = await Promise.all([
+        sb.from('ml_listings_estado').select('pendentes, completo_em').eq('account_id', contaId).maybeSingle(),
+        fetchAllRows((de: number, ate: number) => sb.from('ml_listings').select('item_id, tipo_anuncio, logistica, frete_gratis, preco').eq('account_id', contaId).order('item_id').range(de, ate)),
+        fetchAllRows((de: number, ate: number) => sb.from('ml_promotion_items').select('item_id').eq('account_id', contaId).in('status', ['started', 'pending', 'programmed', 'active']).order('item_id').range(de, ate)),
+      ]) as any[];
       if (est.error) throw est.error;
-      const tipos = await fetchAllRows((de: number, ate: number) => sb.from('ml_listings').select('item_id, tipo_anuncio, logistica, frete_gratis, preco').eq('account_id', contaId).order('item_id').range(de, ate));
       if (tipos.error) throw tipos.error;
-      const promo = await fetchAllRows((de: number, ate: number) => sb.from('ml_promotion_items').select('item_id').eq('account_id', contaId).in('status', ['started', 'pending', 'programmed', 'active']).order('item_id').range(de, ate));
       if (promo.error) throw promo.error;
       const completo = !!est.data?.completo_em && (est.data?.pendentes ?? 1) === 0;
       return { completo, tipos: new Map<string, any>(((tipos.data ?? []) as any[]).map(r => [r.item_id, r])), promo: new Set<string>(((promo.data ?? []) as any[]).map(r => r.item_id)) };

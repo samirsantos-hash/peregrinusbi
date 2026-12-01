@@ -64,7 +64,7 @@ function useAdiado(valor: string, ms = 300) {
 
 export default function Anuncios() {
   const navigate = useNavigate();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const qc = useQueryClient();
   const contas = useContasMl();
   const { pode } = usePermissoes();
@@ -80,12 +80,18 @@ export default function Anuncios() {
   const [melhoriasDe, setMelhoriasDe] = useState<Anuncio | null>(null);
   const busca = useAdiado(termo.trim());
 
+  // A loja da URL manda: segue a loja analisada ao trocar de seção; só cai na primeira sem loja indicada.
   useEffect(() => {
-    if (!contaId && contas.data?.length) {
-      const solicitada = contas.data.find(c => String(c.ml_user_id) === params.get("loja"));
-      setContaId(solicitada?.id ?? contas.data[0].id);
-    }
+    if (!contas.data?.length) return;
+    const solicitada = contas.data.find(c => String(c.ml_user_id) === params.get("loja"));
+    if (solicitada) { if (solicitada.id !== contaId) setContaId(solicitada.id); }
+    else if (!contaId) setContaId(contas.data[0].id);
   }, [contas.data, contaId, params]);
+  // Mantém a loja escolhida na URL para os links das outras seções levarem a mesma loja.
+  useEffect(() => {
+    const c = contas.data?.find(x => x.id === contaId);
+    if (c && params.get("loja") !== String(c.ml_user_id)) setParams(p => { const n = new URLSearchParams(p); n.set("loja", String(c.ml_user_id)); return n; }, { replace: true });
+  }, [contaId, contas.data, params, setParams]);
 
   useEffect(() => { setMarcados(new Map()); setPromocoesDe(null); setMelhoriasDe(null); }, [contaId]);
 
@@ -181,7 +187,7 @@ export default function Anuncios() {
           periodo={fonte}
           acoes={
             <div className="flex flex-wrap items-center gap-2">
-              {!!contas.data?.length && <BuscarLojaMl contas={contas.data} value={contaId} onChange={id => { if (id !== contaId) sinalizarSelecaoCarregamento(); setContaId(id); }} />}
+              {!!contas.data?.length && <BuscarLojaMl contas={contas.data} value={contaId} onChange={id => { if (id === contaId) return; sinalizarSelecaoCarregamento(); const c = contas.data?.find(x => x.id === id); if (c) setParams(p => { const n = new URLSearchParams(p); n.set('loja', String(c.ml_user_id)); return n; }, { replace: true }); setContaId(id); }} />}
               <Button size="sm" variant="outline" onClick={atualizar} disabled={!contaId || atualizando}>
                 <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${atualizando ? "animate-spin" : ""}`} />
                 {atualizando ? "Atualizando…" : "Atualizar"}
