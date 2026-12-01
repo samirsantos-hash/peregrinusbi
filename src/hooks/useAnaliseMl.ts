@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { chamarFuncaoMl } from '@/lib/mlFuncoes';
 import { supabase } from '@/integrations/supabase/client';
-import { useFiltroPainel } from '@/lib/filtroPainel';
+import { useFiltroPainel, janelaAoVivo } from '@/lib/filtroPainel';
 export function useAnaliseMl<T>(custId: string | undefined, modo: 'resumo' | 'full') {
   const filtro = useFiltroPainel();
-  const inicio = modo === 'resumo' ? filtro?.inicio : undefined;
-  const fim = modo === 'resumo' ? filtro?.fim : undefined;
+  const janela = modo === 'resumo' ? janelaAoVivo(filtro?.inicio, filtro?.fim) : null;
+  const inicio = janela?.inicio;
+  const fim = janela?.fim;
   const conexao = useQuery({ queryKey: ['ml-conexao-analise', custId], enabled: !!custId, queryFn: async () => {
     const { data, error } = await supabase.from('ml_sync_tema').select('account_id').eq('cust_id', custId ?? '').limit(1);
     if (error) throw error;
