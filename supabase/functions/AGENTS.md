@@ -29,3 +29,5 @@
 - Toda função lê o acesso da loja por `_shared/mlTokenAtual.ts`: se venceu ou vence em até 5 min, renova na hora com o mesmo lock da `ml-token-refresh` (refresh token é de uso único); a rotina de 30 min continua como renovação antecipada.
 
 - Auth rules (login/reset and login-access records) live in supabase/functions/auth-guard/AGENTS.md.
+
+- admin-users create_user grants the Tiro preset when the account has no checklist; zero permissions hide every store and block login.

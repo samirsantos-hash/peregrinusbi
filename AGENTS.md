@@ -56,4 +56,3 @@
 - Client levels are checklist presets in src/lib/permissoes.ts; server RPCs still enforce.
 - Hot sorts need indexes; ML webhook events kept 30 days; repeat unread notices skipped (1 h).
 - Visited tabs stay mounted on their own last subpage; no html/body `:has()` (MarcaDocumento); RLS uses `ml_contas_geriveis()`/SELECT-wrapped checks, once per query.
-- New accesses created by admin-users get the Tiro preset (resumo.visualizar) when they have no checklist, because zero permissions hid every store and blocked login.
