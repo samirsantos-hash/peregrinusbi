@@ -16,6 +16,8 @@ import { lerFavoritas, salvarFavoritas, alternarFavorita, ordenarComFavoritas } 
 import { type DateRange } from "react-day-picker";
 import TooltipInfo from "./TooltipInfo";
 import { useJuniorMode } from "@/hooks/useJuniorMode";
+import { useSellerKpis } from "@/hooks/useSellerData";
+import { useSellerDailyKpis } from "@/hooks/useSellerDailyData";
 import type { ModoPainel } from '@/lib/modoPainel';
 
 
@@ -125,6 +127,10 @@ const DashboardHeader = ({
 
   // Pending store presets must not borrow the previous store's calendar anchor.
   const outraLoja = !!pSeller && pSeller !== selectedSeller;
+  // Escolher a loja só pré-carrega os dados dela em segundo plano; nada muda na tela até "Ir".
+  const lojaPreCarga = outraLoja && sellers.some(s => s.id === pSeller) ? pSeller : undefined;
+  useSellerKpis(lojaPreCarga);
+  useSellerDailyKpis(lojaPreCarga, !!lojaPreCarga);
   const calendarioLoja = useQuery({
     queryKey: ['calendario-loja-pendente', pSeller],
     enabled: outraLoja && sellers.some(s => s.id === pSeller), staleTime: 60000,
