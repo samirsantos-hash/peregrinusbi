@@ -1,5 +1,12 @@
 # Roadmap
 
+## McKinsey complementar — 05/12
+- [x] Reconhecer a matriz existente e as ações reutilizáveis, sem alterar a tela nem criar outro acesso.
+- [x] Preparar cálculo puro de receita realizada por anúncio em centavos, sem duplicar entre ações; distinguir ausência de zero e exigir a mesma loja, período e cobertura completa.
+- [x] Incorporar os pesos 30/25/20/15/10 e notas internos aprovados para prontidão, com cobertura mínima de 50% e ausências preservadas, sem alterar KPIs existentes.
+- [ ] Finalizar Passe 1 (classificação, catálogo compatível e lotes): aguarda respostas às escolhas já abertas de faixas e esforço.
+- [ ] Passes 2–4 (gráfico, tabela persistente, diretrizes e exportação): aguardam conclusão e checkpoint do Passe 1; não publicar.
+
 ## Todas as seções rápidas — 01/12
 - [x] Regra de estilo que refazia a página inteira a cada gráfico trocada por marcação de classe: abertura da Londrina caiu de ~60 s travada para <0,5 s de processamento.
 - [x] Conferência de acesso das tabelas do ML calculada uma vez por consulta (publicidade, anúncios, promoções, perguntas, avisos e afins): página de 1.000 linhas de Ads 1,5 s → 0,22 s; regras de acesso iguais.
