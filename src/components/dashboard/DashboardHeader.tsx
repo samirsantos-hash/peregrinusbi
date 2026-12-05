@@ -6,7 +6,7 @@ import { useSoundFeedback } from "@/hooks/useSoundFeedback";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
-import { TrendingUp, TrendingDown, GraduationCap, SlidersHorizontal, Store, Check, ChevronsUpDown, Star, RefreshCw, Copy, Calendar as CalendarIcon } from "lucide-react";
+import { TrendingUp, TrendingDown, Store, Check, ChevronsUpDown, Star, RefreshCw, Copy, Calendar as CalendarIcon } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { ptBR } from "date-fns/locale";
 import { toast } from "@/hooks/use-toast";
@@ -15,10 +15,8 @@ import { cn } from "@/lib/utils";
 import { lerFavoritas, salvarFavoritas, alternarFavorita, ordenarComFavoritas } from "@/lib/lojasFavoritas";
 import { type DateRange } from "react-day-picker";
 import TooltipInfo from "./TooltipInfo";
-import { useJuniorMode } from "@/hooks/useJuniorMode";
 import { useSellerKpis } from "@/hooks/useSellerData";
 import { useSellerDailyKpis } from "@/hooks/useSellerDailyData";
-import type { ModoPainel } from '@/lib/modoPainel';
 
 
 /* ------------------------------------------------------------------ */
@@ -77,8 +75,6 @@ interface DashboardHeaderProps {
   dailyDisponivel?: boolean;
   /** Base para o calendário (mensal + diária); padrão = allKpis */
   calendarKpis?: any[];
-  modoPainel?: ModoPainel;
-  onModoPainelChange?: (modo: ModoPainel) => void;
 }
 
 const DashboardHeader = ({
@@ -94,8 +90,6 @@ const DashboardHeader = ({
   onPeriodChange,
   dailyDisponivel = true,
   calendarKpis,
-  modoPainel,
-  onModoPainelChange,
 }: DashboardHeaderProps) => {
   const [storeOpen, setStoreOpen] = useState(false);
   const [favoritas, setFavoritas] = useState<string[]>(() => lerFavoritas());
@@ -123,7 +117,6 @@ const DashboardHeader = ({
   const [copiedField, setCopiedField] = useState<"nickname" | "custId" | null>(null);
 
   const { playClick } = useSoundFeedback();
-  const { enabled: juniorMode, toggle: toggleJunior } = useJuniorMode();
 
   // Pending store presets must not borrow the previous store's calendar anchor.
   const outraLoja = !!pSeller && pSeller !== selectedSeller;
@@ -492,20 +485,6 @@ const DashboardHeader = ({
             </Button>
 
             {/* Refresh button */}
-            {modoPainel && onModoPainelChange ? <div className="flex flex-wrap gap-1" role="group" aria-label="Profundidade do painel">
-              <Button variant={modoPainel === 'didatico' ? 'secondary' : 'outline'} aria-pressed={modoPainel === 'didatico'} onClick={() => onModoPainelChange('didatico')} className="panel-control min-h-10 gap-2 text-xs text-primary"><GraduationCap className="h-4 w-4" aria-hidden="true" />Modo Didático</Button>
-              <Button variant={modoPainel === 'avancado' ? 'secondary' : 'outline'} aria-pressed={modoPainel === 'avancado'} onClick={() => onModoPainelChange('avancado')} className="panel-control min-h-10 gap-2 text-xs"><SlidersHorizontal className="h-4 w-4" aria-hidden="true" />Avançado</Button>
-            </div> : <Button
-              variant="outline"
-              onClick={toggleJunior}
-              aria-label="Modo didático"
-              aria-pressed={juniorMode}
-              className="panel-control border-border bg-card min-h-10 gap-2 text-xs"
-              title={juniorMode ? "Ocultar orientações didáticas" : "Mostrar orientações didáticas"}
-            >
-              {juniorMode ? <GraduationCap className="h-4 w-4 text-primary" aria-hidden="true" /> : <SlidersHorizontal className="h-4 w-4 text-primary" aria-hidden="true" />}
-              {juniorMode ? "Modo Didático" : "Modo Avançado"}
-            </Button>}
             {onRefresh && (
               <Button
                 variant="ghost"
