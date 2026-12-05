@@ -18,6 +18,18 @@ export interface ResultadoProntidao {
   gargalo: ComponenteProntidao | null;
 }
 
+export interface ProntidaoAvaliada extends ResultadoProntidao {
+  /** Bloqueios absolutos: prevalecem sobre a média sem falsificar a nota medida. */
+  vetos: ('estoque_rompido' | 'reputacao_vermelha')[];
+}
+
+export function avaliarProntidao(alvo: AlvoProntidao): ProntidaoAvaliada {
+  const vetos: ProntidaoAvaliada['vetos'] = [];
+  if (alvo.riscoRuptura === 'rompido') vetos.push('estoque_rompido');
+  if (alvo.reputacao === 'vermelho') vetos.push('reputacao_vermelha');
+  return { ...calcularProntidao(notasDe(alvo)), vetos };
+}
+
 export function notasDe(alvo: AlvoProntidao): NotasProntidao {
   const reputacao = { verde: 100, amarelo: 60, vermelho: 20 } as const;
   const estoque = { sem: 100, risco: 40, rompido: 0 } as const;

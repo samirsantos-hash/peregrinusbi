@@ -4,7 +4,12 @@
 - [x] Reconhecer a matriz existente e as ações reutilizáveis, sem alterar a tela nem criar outro acesso.
 - [x] Preparar cálculo puro de receita realizada por anúncio em centavos, sem duplicar entre ações; distinguir ausência de zero e exigir a mesma loja, período e cobertura completa.
 - [x] Incorporar os pesos 30/25/20/15/10 e notas internos aprovados para prontidão, com cobertura mínima de 50% e ausências preservadas, sem alterar KPIs existentes.
-- [ ] Finalizar Passe 1 (classificação, catálogo compatível e lotes): aguarda respostas às escolhas já abertas de faixas e esforço.
+- [x] Implementar vetos de estoque rompido/reputação vermelha, Y com cortes 33/66 relativos à seleção, X calibrado em referência fechada da carteira e bloqueio de matriz com faixa acima de 70%; cálculos puros testados, tela ainda intacta.
+- [ ] Conectar calibração X à última janela fechada real da carteira e persistir a referência nas etapas de integração; nenhuma recalibração por filtro.
+- [x] Implementar ordenação por valor decrescente, esforço só no desempate e lentes Semana (baixo esforço) / Trimestre (todos), sem ponderar receita; funções puras, ainda sem controles na tela.
+- [x] Agrupar as ações existentes de montarPlanos sem criar catálogo concorrente, compor montarMatriz pura e preservar receita única, mês parcial, bloqueios nomeados e exclusões por ausência de base.
+- [ ] Completar o catálogo ampliado do Passe 1: faltam evidências confirmadas de elegibilidade sem adesão, ruído de título e atributo crítico ausente; não inferir esses sinais a partir de notas ou preencher com zero.
+- [ ] Na etapa de persistência, guardar criação/conclusão para futura mediana observada por diretriz; não substituir esforço nem ativar ponderação sem base medida.
 - [ ] Passes 2–4 (gráfico, tabela persistente, diretrizes e exportação): aguardam conclusão e checkpoint do Passe 1; não publicar.
 
 ## Todas as seções rápidas — 01/12
