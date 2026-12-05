@@ -17,6 +17,7 @@ import { lerExperienciaAnuncios } from './experienciaAnuncios.ts';
 import { experienciaPedidos } from './experienciaPedidos.ts';
 import { lerVendasHoje } from './vendasHoje.ts';
 import { periodoSelecionado } from './periodoSelecionado.ts';
+import { lerPedidosCompletos } from './leituraPedidos.ts';
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -74,12 +75,11 @@ Deno.serve(async req => {
     const base = modo === 'curvaABC' && body.data.anterior ? new Date(Date.now() - dias * 864e5) : new Date();
     const periodo = mensal ?? selecionado?.periodo ?? janelaAnalise(base, dias);
     const completo = mensal ?? (selecionado ? { inicio: modo === 'resumo' ? selecionado.anterior.inicio : selecionado.periodo.inicio, fim: selecionado.periodo.fim } : janelaAnalise(base, modo === 'resumo' ? 60 : dias));
-    const orders: any[] = [];
-    const MAX = 10000;
-    // Read a one-day envelope for monthly timezone boundaries, then bound in UTC.
-    const consultaInicio = mensal ? new Date(Date.parse(completo.inicio) - 864e5).toISOString().slice(0, 10) : completo.inicio;
-    const consultaFim = mensal ? new Date(Date.parse(completo.fim) + 864e5).toISOString().slice(0, 10) : completo.fim;
-    const url = (off: number) => `/orders/search?seller=${cust_id}&order.date_created.from=${encodeURIComponent(consultaInicio + 'T00:00:00.000Z')}&order.date_created.to=${encodeURIComponent(consultaFim + 'T23:59:59.999Z')}&sort=date_asc&limit=50&offset=${off}`;
+    // Search timezone boundaries differ from returned timestamps; all projections
+    // retain the exact selected UTC dates inside this complete one-day envelope.
+    const consultaInicio = new Date(Date.parse(completo.inicio) - 864e5).toISOString().slice(0, 10);
+    const consultaFim = new Date(Date.parse(completo.fim) + 864e5).toISOString().slice(0, 10);
+    const url = (off: number) => `/orders/search?seller=${cust_id}&order.date_created.from=${encodeURIComponent(consultaInicio + 'T00:00:00.000+00:00')}&order.date_created.to=${encodeURIComponent(consultaFim + 'T23:59:59.999+00:00')}&sort=date_asc&limit=50&offset=${off}`;
     const first = await get(url(0));
     if (!Array.isArray(first.results) || !Number.isSafeInteger(first.paging?.total) || first.paging.total < 0) throw new Error('Cobertura de pedidos não confirmada.');
     if (modo === 'campanhasDiagnostico') {
@@ -129,37 +129,7 @@ Deno.serve(async req => {
       return json({ periodo, diagnostico, amostra: true, atribuicaoConfirmada: false, consultadoEm: new Date().toISOString() });
     }
     const total: number = first.paging.total;
-    if (total > MAX) return json({ error: 'Há mais de 10.000 pedidos no período; análise suspensa para não apresentar totais parciais.' }, 422);
-    if (modo === 'curvaABC' && total > 1000) {
-      // Orders search may reject deep offsets; bound each complete UTC day instead.
-      for (let t = Date.parse(completo.inicio); t <= Date.parse(completo.fim); t += 864e5) {
-        const dia = new Date(t).toISOString().slice(0, 10);
-        const diaUrl = (off: number) => `/orders/search?seller=${cust_id}&order.date_created.from=${dia}T00:00:00.000Z&order.date_created.to=${dia}T23:59:59.999Z&sort=date_asc&limit=50&offset=${off}`;
-        const p = await get(diaUrl(0));
-        if (!Array.isArray(p.results) || !Number.isSafeInteger(p.paging?.total) || p.paging.total < 0 || p.paging.total > 1000) throw new Error('Volume diário acima da janela disponível; escolha sete dias ou tente novamente.');
-        const linhas = [...p.results];
-        for (let off = 50; off < p.paging.total; off += 50) {
-          const pagina = await get(diaUrl(off));
-          if (!Array.isArray(pagina.results) || pagina.paging?.total !== p.paging.total) throw new Error('Cobertura diária não confirmada.');
-          linhas.push(...pagina.results);
-        }
-        if (new Set(linhas.map(o => o.id)).size !== p.paging.total) throw new Error('Cobertura diária incompleta.');
-        orders.push(...linhas);
-      }
-    } else orders.push(...first.results);
-    const offsets: number[] = [];
-    if (!(modo === 'curvaABC' && total > 1000)) for (let off = 50; off < total; off += 50) offsets.push(off);
-    const concorrencia = modo === 'curvaABC' ? 3 : 10;
-    for (let i = 0; i < offsets.length; i += concorrencia) {
-      const pages = await Promise.all(offsets.slice(i, i + concorrencia).map(o => get(url(o))));
-      for (const p of pages) {
-        if (!Array.isArray(p.results) || p.paging?.total !== total) throw new Error('Cobertura de pedidos não confirmada.');
-        orders.push(...p.results);
-      }
-    }
-    const unicos = new Map(orders.map(o => [o.id, o]));
-    orders.length = 0; orders.push(...unicos.values());
-    if (orders.length !== total || orders.some(o => String(o.seller?.id) !== cust_id)) return json({ error: 'Não foi possível confirmar todos os pedidos da loja e do período; análise suspensa para não apresentar totais parciais.' }, 422);
+    const orders = await lerPedidosCompletos(get, cust_id, consultaInicio, consultaFim, first);
     if (modo === 'curvaABC') {
       if (orders.length !== total) throw new Error('Cobertura de pedidos não confirmada.');
       const vendidos = agregarPedidosAbc(orders, cust_id, periodo.inicio, periodo.fim);
