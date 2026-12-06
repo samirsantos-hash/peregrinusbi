@@ -9,6 +9,7 @@ import {
   type AvisoMl,
   caminhoRecurso,
   chaveDedupe,
+  recursoDoTopico,
   topicoAceito,
 } from "./mlGestao.ts";
 
@@ -18,6 +19,12 @@ export async function persistirEProcessar(admin: Admin, aviso: AvisoMl, payload:
   // Unsigned provider notices: store only for connected active accounts, so forged notices for unknown users leave no trace.
   const { data: contaAtiva } = await admin.from("ml_accounts").select("id").eq("ml_user_id", aviso.userId).eq("status", "active").maybeSingle();
   if (!contaAtiva) return "duplicado";
+  if (!recursoDoTopico(aviso.topic, aviso.resource)) return "duplicado";
+  // Per-store rate cap: bursts beyond the provider's normal volume are dropped before any token use.
+  const umMinuto = new Date(Date.now() - 60_000).toISOString();
+  const { count } = await admin.from("ml_webhook_events").select("id", { count: "exact", head: true })
+    .eq("ml_user_id", aviso.userId).gte("recebido_em", umMinuto);
+  if ((count ?? 0) >= 300) return "duplicado";
   const dedupe = chaveDedupe(aviso);
   const { data, error } = await admin
     .from("ml_webhook_events")
@@ -67,7 +74,7 @@ export async function processarEvento(admin: Admin, eventId: string) {
   }
 
   const caminho = caminhoRecurso(ev.resource);
-  if (!caminho || !topicoAceito(ev.topic)) {
+  if (!caminho || !recursoDoTopico(ev.topic, ev.resource)) {
     await marcar(admin, ev.id, { status: "ignorado", account_id: conta.id, erro: "Recurso fora dos tópicos desta etapa." });
     return;
   }

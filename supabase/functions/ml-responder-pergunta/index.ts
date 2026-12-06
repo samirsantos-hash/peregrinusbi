@@ -97,6 +97,8 @@ Responda só com o texto da resposta.`;
   if (q.status !== "UNANSWERED") return json({ error: "Esta pergunta já foi respondida ou fechada no Mercado Livre." }, 409);
   const ar = await ml(`/answers`, { method: "POST", body: JSON.stringify({ question_id: Number(qid), text: texto }) });
   const aj = await ar.json().catch(() => ({}));
+  // Every outbound buyer reply is attributable: author, store, question and text are audited.
+  await db.from("ml_audit_log").insert({ usuario_id: u.user.id, account_id: conta.id, acao: "responder_pergunta", payload: { question_id: qid, texto }, resposta_ml: ar.ok ? { id: aj?.id ?? null } : null, codigo_ml: ar.status });
   if (!ar.ok) return json({ error: `O Mercado Livre recusou a resposta: ${aj?.message ?? aj?.error ?? ar.status}` }, ar.status === 429 ? 429 : 400);
 
   // Atualiza o resumo guardado para a aba já mostrar como respondida.

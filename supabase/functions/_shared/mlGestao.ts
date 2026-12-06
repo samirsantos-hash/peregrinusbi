@@ -87,6 +87,19 @@ export function caminhoRecurso(resource: string): string | null {
   return resource;
 }
 
+// Unsigned provider notices: each topic accepts only its documented resource shape, so forged paths never reach the store's token.
+const RECURSO_POR_TOPICO: Record<TopicoGestao, RegExp> = {
+  questions: /^\/questions\/\d{1,20}$/,
+  items: /^\/items\/MLB\d{1,20}$/,
+  price_suggestion: /^\/suggestions\/items\/MLB\d{1,20}\/details$/,
+  public_offers: /^\/seller-promotions\/offers\/OFFER-MLB\d{1,20}-\d{1,20}$/,
+  public_candidates: /^\/seller-promotions\/candidates\/CANDIDATE-MLB\d{1,20}-\d{1,20}$/,
+};
+
+export function recursoDoTopico(topic: string, resource: string): boolean {
+  return topicoAceito(topic) && RECURSO_POR_TOPICO[topic].test(resource);
+}
+
 export function segredoConfere(informado: string, esperado: string): boolean {
   if (!esperado || informado.length !== esperado.length) return false;
   let diff = 0;

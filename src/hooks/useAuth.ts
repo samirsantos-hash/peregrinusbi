@@ -171,17 +171,13 @@ function useAuthState() {
       body: { acao: "login", email, senha: password },
     });
     if (error || !data?.access_token) {
-      let corpo: { error?: string; minutos?: number; restantes?: number } = data ?? {};
+      let corpo: { error?: string } = data ?? {};
       const ctx = (error as { context?: Response } | null)?.context;
       if (ctx && typeof ctx.json === "function") {
         try { corpo = await ctx.json(); } catch { /* resposta sem corpo */ }
       }
-      if (corpo.error === "bloqueado") {
-        return { error: new Error(`Acesso bloqueado por muitas tentativas. Tente novamente em ${corpo.minutos ?? 30} minutos.`) };
-      }
-      if (corpo.error === "credenciais") {
-        const aviso = corpo.restantes && corpo.restantes <= 2 ? ` Restam ${corpo.restantes} tentativas antes do bloqueio.` : "";
-        return { error: new Error(`E-mail ou senha incorretos.${aviso}`) };
+      if (corpo.error === "credenciais" || corpo.error === "bloqueado") {
+        return { error: new Error("E-mail ou senha incorretos, ou acesso temporariamente bloqueado. Tente mais tarde ou redefina a senha.") };
       }
       return { error: new Error("Não foi possível entrar agora. Tente novamente.") };
     }

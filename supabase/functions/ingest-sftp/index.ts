@@ -1,4 +1,4 @@
-import { exigirPermissao, escopoImportacao } from '../_shared/permissoes.ts';
+import { exigirPermissao, escopoImportacao, segredoRotina } from '../_shared/permissoes.ts';
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireEnv } from "../_shared/env.ts";
 
@@ -129,7 +129,11 @@ Deno.serve(async (req) => {
       .select("id").single();
     execId = exec?.id ?? null;
 
-    const dl = await supabase.storage.from(bucket).download(path);
+    // Browser callers read the file with their own session so the bucket's read policy applies; only the routine secret uses service access.
+    const leitor = segredoRotina(req) ? supabase : createClient(requireEnv("SUPABASE_URL"), requireEnv("SUPABASE_ANON_KEY"), {
+      global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
+    });
+    const dl = await leitor.storage.from(bucket).download(path);
     if (dl.error || !dl.data) return await fail(`Falha ao ler do Storage: ${dl.error?.message ?? "arquivo inexistente"}`);
 
     // BOM removido ANTES de ler o header

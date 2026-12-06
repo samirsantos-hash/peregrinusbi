@@ -89,8 +89,9 @@ Deno.serve(async (req) => {
 
   if (p.data.acao === 'login') {
     const falhas = await tentativas('login_falha', chaveEmail, LOGIN_JANELA_MIN);
+    // Neutral reply: locked and wrong-password look identical, so an email's lockout state is never exposed.
     if (falhas.length >= LOGIN_BLOQUEIO) {
-      return json({ error: 'bloqueado', minutos: minutosRestantes(falhas[falhas.length - LOGIN_BLOQUEIO].criado_em, LOGIN_JANELA_MIN) }, 429);
+      return json({ error: 'credenciais' }, 401);
     }
     const { data, error } = await anon().auth.signInWithPassword({ email, password: p.data.senha });
     if (error || !data.session) {
@@ -99,9 +100,9 @@ Deno.serve(async (req) => {
       if (total === LOGIN_ALERTA) await alertar('login_erros', `3 erros de senha seguidos para ${mascarar(email)}.`);
       if (total === LOGIN_BLOQUEIO) {
         await alertar('login_bloqueado', `${mascarar(email)} bloqueado por 30 minutos após 5 erros de senha.`);
-        return json({ error: 'bloqueado', minutos: LOGIN_JANELA_MIN }, 429);
+        return json({ error: 'credenciais' }, 401);
       }
-      return json({ error: 'credenciais', restantes: LOGIN_BLOQUEIO - total }, 401);
+      return json({ error: 'credenciais' }, 401);
     }
     await admin.from('auth_tentativas').delete().eq('tipo', 'login_falha').eq('chave', chaveEmail);
     try { await registrarAcesso(req, data.user.id, email); } catch (e) { console.warn('registro de acesso falhou', (e as Error).message); }

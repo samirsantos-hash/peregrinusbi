@@ -281,6 +281,13 @@
       "when": 1796564439773,
       "tag": "0039_security_fixes_dez06",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796568820802,
+      "tag": "0040_acesso_removido_some",
+      "breakpoints": true
     }
   ]
 }
