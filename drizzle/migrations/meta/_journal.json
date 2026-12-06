@@ -288,6 +288,13 @@
       "when": 1796568820802,
       "tag": "0040_acesso_removido_some",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796569566380,
+      "tag": "0041_carteira_libera_lojas",
+      "breakpoints": true
     }
   ]
 }
