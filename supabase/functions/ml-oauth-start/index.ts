@@ -86,7 +86,8 @@ Deno.serve(async (req) => {
   // Nunca confie no body: o tenant é resolvido/validado no servidor.
   const pedido = corpo.tenant_id == null ? null : String(corpo.tenant_id);
   let tenantId: string | null = null;
-  if (pedido && /^[0-9a-f-]{36}$/i.test(pedido)) {
+  const { data: souMaster } = await userClient.rpc("is_super_admin");
+  if (pedido && souMaster === true && /^[0-9a-f-]{36}$/i.test(pedido)) {
     const { data } = await admin.from("tenants").select("id").eq("id", pedido).maybeSingle();
     tenantId = data?.id ?? null;
   } else {

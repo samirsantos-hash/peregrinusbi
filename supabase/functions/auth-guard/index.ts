@@ -8,7 +8,7 @@
 //   429 { error: 'bloqueado', minutos }       5 erros em 30 min bloqueiam o e-mail por 30 min
 // POST { acao: 'reset', email }
 //   200 { ok: true }                           sempre neutro: não revela se o e-mail existe
-//   429 { error: 'limite', minutos }           3 pedidos por e-mail (ou 10 por IP) a cada 15 min
+//   429 { error: 'limite', minutos }           10 pedidos por IP a cada 15 min (limite por e-mail responde 200 neutro)
 // Alertas de segurança vão para developer_alerts no 3º e no 5º erro de senha.
 // E-mail e IP são gravados só em hash SHA-256.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -114,10 +114,11 @@ Deno.serve(async (req) => {
     tentativas('reset', chaveEmail, RESET_JANELA_MIN),
     tentativas('reset', chaveIp, RESET_JANELA_MIN),
   ]);
-  if (porEmail.length >= RESET_POR_EMAIL || porIp.length >= RESET_POR_IP) {
-    const base = porEmail.length >= RESET_POR_EMAIL ? porEmail[porEmail.length - RESET_POR_EMAIL] : porIp[porIp.length - RESET_POR_IP];
-    return json({ error: 'limite', minutos: minutosRestantes(base.criado_em, RESET_JANELA_MIN) }, 429);
+  // Per-IP limit may reveal its own timing; per-email limit answers neutrally so an email's history is never exposed.
+  if (porIp.length >= RESET_POR_IP) {
+    return json({ error: 'limite', minutos: minutosRestantes(porIp[porIp.length - RESET_POR_IP].criado_em, RESET_JANELA_MIN) }, 429);
   }
+  if (porEmail.length >= RESET_POR_EMAIL) return json({ ok: true });
   await admin.from('auth_tentativas').insert([{ tipo: 'reset', chave: chaveEmail }, { tipo: 'reset', chave: chaveIp }]);
   const { error } = await anon().auth.resetPasswordForEmail(email, { redirectTo: DESTINO_RESET });
   if (error) console.warn('reset falhou', error.status);

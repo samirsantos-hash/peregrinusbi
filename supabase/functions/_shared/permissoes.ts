@@ -36,3 +36,14 @@ export function permissaoAcao(acao: string, dados: Record<string, unknown>): str
   }
   return null;
 }
+/** Store scope for imports: routine secret or master sees all; others only their allowed cust_ids. */
+export async function escopoImportacao(req: Request): Promise<(cust: string) => boolean> {
+  if (segredoRotina(req)) return () => true;
+  const auth = req.headers.get('Authorization') ?? '';
+  const cliente = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_ANON_KEY'), { global: { headers: { Authorization: auth } } });
+  const { data: master } = await cliente.rpc('is_super_admin');
+  if (master === true) return () => true;
+  const { data } = await cliente.rpc('get_allowed_cust_ids');
+  const permitidos = new Set(((data as string[] | null) ?? []).map((c) => String(c).trim()));
+  return (cust: string) => permitidos.has(String(cust).trim().replace(/[.,]0$/, ''));
+}

@@ -93,6 +93,7 @@ Responda só com o texto da resposta.`;
   // responder
   const texto = String(body?.texto ?? "").trim();
   if (texto.length < 2 || texto.length > 2000) return json({ error: "A resposta precisa ter entre 2 e 2.000 caracteres." }, 400);
+  if (contemDadosPessoais(texto)) return json({ error: "A resposta contém contato ou link, que o Mercado Livre proíbe. Remova esses dados." }, 422);
   if (q.status !== "UNANSWERED") return json({ error: "Esta pergunta já foi respondida ou fechada no Mercado Livre." }, 409);
   const ar = await ml(`/answers`, { method: "POST", body: JSON.stringify({ question_id: Number(qid), text: texto }) });
   const aj = await ar.json().catch(() => ({}));

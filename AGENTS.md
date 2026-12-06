@@ -56,3 +56,4 @@
 - Client levels are checklist presets in src/lib/permissoes.ts; server RPCs still enforce.
 - Hot sorts need indexes; ML webhook events kept 30 days; repeat unread notices skipped (1 h).
 - Visited tabs stay mounted on their own last subpage; no html/body `:has()` (MarcaDocumento); RLS uses `ml_contas_geriveis()`/SELECT-wrapped checks, once per query.
+- CSV/file imports filter rows by `escopoImportacao` (_shared/permissoes.ts): master or routine secret see all stores, others only `allowed_cust_ids`, so importers never overwrite stores outside their scope.

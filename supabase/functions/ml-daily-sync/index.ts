@@ -57,7 +57,7 @@ function parseBody(raw: unknown): { ok: true; data: Body } | { ok: false; erros:
   if (!Number.isInteger(offset) || offset < 0) erros.push("offset deve ser >= 0");
 
   const endpoint = String(b.endpoint ?? DEFAULT_ENDPOINT);
-  if (!endpoint.startsWith("/")) erros.push("endpoint deve começar com /");
+  if (endpoint !== DEFAULT_ENDPOINT) erros.push("endpoint não permitido");
 
   const trilha = String(b.trilha ?? "diaria");
   const account_id = b.account_id == null ? null : String(b.account_id);

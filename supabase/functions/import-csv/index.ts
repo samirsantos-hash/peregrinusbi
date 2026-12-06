@@ -1,4 +1,4 @@
-import { exigirPermissao } from '../_shared/permissoes.ts';
+import { exigirPermissao, escopoImportacao } from '../_shared/permissoes.ts';
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireEnv } from "../_shared/env.ts";
 import { fetchAllSellers } from "../_shared/sellers.ts";
@@ -80,6 +80,7 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
   const checklistNegado = await exigirPermissao(req, 'dados.importar', true); if (checklistNegado) return checklistNegado;
+  const podeLoja = await escopoImportacao(req);
 
   try {
     const supabaseUrl = requireEnv("SUPABASE_URL");
@@ -188,6 +189,7 @@ Deno.serve(async (req) => {
 
       // Clean custId (remove .0 or ,0 suffix from BR format)
       const cleanCustId = custId.replace(/[.,]0$/, "");
+      if (!podeLoja(cleanCustId)) continue;
 
       const fIn = iFechaIn >= 0 ? (parseValidDate(cols[iFechaIn] || "") || null) : null;
       const fOut = iFechaOut >= 0 ? (parseValidDate(cols[iFechaOut] || "") || null) : null;

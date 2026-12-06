@@ -15,6 +15,9 @@ import {
 type Admin = SupabaseClient;
 
 export async function persistirEProcessar(admin: Admin, aviso: AvisoMl, payload: unknown): Promise<"novo" | "duplicado"> {
+  // Unsigned provider notices: store only for connected active accounts, so forged notices for unknown users leave no trace.
+  const { data: contaAtiva } = await admin.from("ml_accounts").select("id").eq("ml_user_id", aviso.userId).eq("status", "active").maybeSingle();
+  if (!contaAtiva) return "duplicado";
   const dedupe = chaveDedupe(aviso);
   const { data, error } = await admin
     .from("ml_webhook_events")
@@ -83,6 +86,14 @@ export async function processarEvento(admin: Admin, eventId: string) {
   const resposta = await buscarMl(`https://api.mercadolibre.com${caminho}${sufixo}`, tok.access_token);
   if (!resposta.ok) {
     await marcar(admin, ev.id, { status: "erro", account_id: conta.id, codigo_ml: resposta.codigo, erro: resposta.erro });
+    return;
+  }
+
+  // Only act on resources the store's own token confirms belong to that store.
+  const r = (resposta.json ?? {}) as Record<string, unknown>;
+  const dono = r.seller_id ?? (r.seller as { id?: unknown } | undefined)?.id;
+  if (dono != null && String(dono) !== String(ev.ml_user_id)) {
+    await marcar(admin, ev.id, { status: "ignorado", account_id: conta.id, erro: "Recurso não pertence a esta conta." });
     return;
   }
 

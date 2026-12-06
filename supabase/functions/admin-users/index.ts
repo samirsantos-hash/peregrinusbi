@@ -108,6 +108,14 @@ Deno.serve(async (req) => {
       const { data: alvoMaster } = await adminClient.from('user_roles').select('role').eq('user_id', alvo).eq('role', 'super_admin').maybeSingle();
       if (alvoMaster) return new Response(JSON.stringify({ error: 'Conta master protegida de alteração por este controle.' }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
+    if ((action === 'update_wallet' || action === 'grant_wallet_access') && !masterData) {
+      const negar = (msg: string) => new Response(JSON.stringify({ error: msg }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      if (alvos.includes(callerId)) return negar('Não é possível alterar o próprio acesso às lojas.');
+      const { data: proprio } = await adminClient.from('user_access_control').select('allowed_cust_ids').eq('user_id', callerId).maybeSingle();
+      const meus = new Set(((proprio?.allowed_cust_ids as string[] | null) ?? []).map(String));
+      const pedidos = [...(Array.isArray(body.custIds) ? body.custIds : []), ...(Array.isArray(body.allowedCustIds) ? body.allowedCustIds : [])].map(String);
+      if (pedidos.some((c) => !meus.has(c))) return negar('Só é possível liberar lojas que já fazem parte do seu acesso.');
+    }
     // Keep existing operational role checks for legacy accounts; reviewed grants can delegate actions.
     const { data: roleData } = await adminClient
       .from("user_roles")
@@ -139,7 +147,7 @@ Deno.serve(async (req) => {
       const tempPassword = customPassword || generateTempPassword();
       const expiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
 
-      console.log(`Creating user ${email} with role ${userRole}, temp password length: ${tempPassword.length}`);
+      console.log(`Creating user with role ${userRole}`);
 
       // Create auth user
       let { data: newUser, error: createErr } = await adminClient.auth.admin.createUser({
@@ -232,7 +240,7 @@ Deno.serve(async (req) => {
         if (permErr) console.error("Level permission error:", permErr.message);
       }
 
-      console.log(`User ${email} setup complete. Password stored in DB matches Auth.`);
+      console.log("User setup complete.");
 
       return new Response(
         JSON.stringify({ success: true, tempPassword, userId: newUserId, reused }),
