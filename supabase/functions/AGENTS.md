@@ -32,3 +32,5 @@
 
 - admin-users create_user requires a level (tiro/medius/peritus) for non-admins and applies its preset; without it the account sees no stores and is stuck on /no-access.
 - `ml-promotions-item` grava cada leitura em `ml_promocoes_item_cache` (só servidor); telas de leitura enviam `aceita_cache: true` (até 3 h), ações e "Atualizar" leem ao vivo.
+
+- Imports filter rows with `escopoImportacao` (_shared/permissoes.ts): master/routine all stores, others only `allowed_cust_ids`, so importers never overwrite other stores.
