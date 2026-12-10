@@ -4018,3 +4018,44 @@ html body .botao-ir.botao-ir { background: #0E7F51 !important; color: #FFFFFF !i
 html body .botao-ir.botao-ir:hover:not(:disabled) { background: #0B6B45 !important; }
 html body .botao-ir.botao-ir:focus-visible { outline: 2px solid #3BD394; outline-offset: 2px; }
 html body .botao-ir.botao-ir:disabled { opacity: 0.55; }
+
+/* Legibility correction at the actual panel scope: inherited aliases must be
+   rebound here, after the catalogue overrides. Glass and Home are unchanged. */
+html body.painel-ativo {
+  --panel-chart-bar-opacity: 1;
+  --panel-series-brand: 156 79% 37%;
+  --panel-series-secondary: 0 0% 72%;
+  --panel-series-green: 155 63% 53%;
+  --panel-series-ink: 0 0% 96%;
+  --panel-series-muted: 0 0% 50%;
+  --panel-status-critical: var(--panel-negative);
+  --panel-status-warning: 6 70% 65%;
+  --panel-status-soft: 0 0% 72%;
+  --panel-status-attention: 0 0% 96%;
+  --crit: var(--panel-status-critical);
+  --warn: var(--panel-status-warning);
+  --warn-soft: var(--panel-status-soft);
+  --attention: var(--panel-status-attention);
+  --attention-text: var(--panel-text);
+  --chart-1: var(--panel-series-brand);
+  --chart-2: var(--panel-series-secondary);
+  --chart-3: var(--panel-series-green);
+  --chart-4: var(--panel-series-ink);
+  --chart-5: var(--panel-series-muted);
+  --series-1: var(--chart-1);
+  --series-2: var(--chart-2);
+  --series-3: var(--chart-3);
+  --series-4: var(--chart-4);
+  --series-5: var(--chart-5);
+}
+html.light body.painel-ativo {
+  --panel-series-brand: 156 79% 32%;
+  --panel-series-secondary: 0 0% 35%;
+  --panel-series-green: 156 84% 26%;
+  --panel-series-ink: 0 0% 8%;
+  --panel-series-muted: 0 0% 45%;
+  --panel-status-warning: 6 70% 38%;
+  --panel-status-soft: 0 0% 35%;
+  --panel-status-attention: 0 0% 8%;
+  --warn-soft: var(--panel-status-soft);
+}
