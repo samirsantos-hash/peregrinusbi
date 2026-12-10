@@ -4059,3 +4059,11 @@ html.light body.painel-ativo {
   --panel-status-attention: 0 0% 8%;
   --warn-soft: var(--panel-status-soft);
 }
+
+/* Modo claro: datas em amarelo mostarda legível no branco (4,75:1); escuro segue #FFE500. */
+html.light,
+html.light body.painel-ativo {
+  --panel-date: 48 95% 28%;
+  --ml-amarelo: 48 95% 28%;
+  --aura-yellow-400: 48 95% 28%;
+}
