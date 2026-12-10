@@ -26,12 +26,15 @@
     --aura-emerald-300: 156 72% 67%; /* #6EE7B7 */
     --aura-emerald-400: 155 63% 53%; /* #34D399 */
     --aura-emerald-500: 156 79% 37%; /* #10B981 */
-    /* Status do BI (o Aura não tem; tons ajustados para fundo escuro) */
-    --aura-red-400: 7 86% 55%;       /* #F87171 */
-    --aura-red-500: 7 86% 45%;       /* #EF4444 */
-    --aura-amber-400: 54 100% 50%;    /* #FBBF24 */
-    --aura-orange-400: 7 86% 55%;   /* #FB923C */
-    --aura-yellow-400: 54 100% 50%;   /* #FACC15 */
+    /* Status do BI (o Aura não tem; tons ajustados para fundo escuro).
+       Quatro níveis = quatro matizes distintos. Antes, laranja repetia o
+       vermelho e amarelo repetia o âmbar, então a escala mostrava dois
+       degraus em vez de quatro. src/lib/tema/contraste.test.ts trava isso. */
+    --aura-red-400: 7 86% 55%;       /* #EF412A  5,13:1 sobre o canvas */
+    --aura-red-500: 7 86% 45%;       /* #D52410 */
+    --aura-orange-400: 25 88% 55%;   /* #F17B27  7,19:1 — laranja de verdade */
+    --aura-amber-400: 42 95% 48%;    /* #EFA906  9,73:1 */
+    --aura-yellow-400: 54 100% 50%;  /* #FFE600 15,55:1 — só preenchimento */
 
     /* Tokens do projeto (mesmos nomes, valores do Aura) */
     --ec-ink: var(--aura-white);
@@ -99,17 +102,28 @@
     --price-neutral: var(--aura-gray-400);
     --price-cool: var(--aura-cyan-300);
 
-    /* Gráficos: mesma regra de antes (uma série em destaque, demais em cinza), com o ciano do Aura */
-    --chart-1: var(--aura-cyan-400);
-    --chart-2: var(--aura-gray-500);
-    --chart-3: var(--aura-gray-300);
-    --chart-4: var(--aura-white);
-    --chart-5: var(--aura-gray-300);
-    --series-1: var(--aura-cyan-400);
-    --series-2: var(--aura-gray-500);
-    --series-3: var(--aura-gray-300);
-    --series-4: var(--aura-white);
-    --series-5: var(--aura-gray-300);
+    /* Séries de gráfico. Cinco matizes, não dois verdes e três cinzas: antes
+       chart-3 e chart-5 eram o mesmo token, e chart-1 e chart-2 ficavam a
+       1,04:1 um do outro — indistinguíveis numa linha fina.
+       A luminosidade também é escalonada, para separarem em escala de cinza,
+       na impressão e para quem não distingue matiz. Vermelho fica de fora:
+       no painel vermelho significa queda. */
+    --serie-marca: 156 72% 41%;   /* #1DB478   7,38:1 */
+    --serie-azul:  205 78% 49%;   /* #1B8DDE   5,58:1 */
+    --serie-ambar:  42 88% 54%;   /* #F1B322  10,55:1 */
+    --serie-claro:   0  0% 86%;   /* #DBDBDB  14,32:1 */
+    --serie-cinza: 215 14% 46%;   /* #657386   4,07:1 */
+
+    --chart-1: var(--serie-marca);
+    --chart-2: var(--serie-azul);
+    --chart-3: var(--serie-ambar);
+    --chart-4: var(--serie-claro);
+    --chart-5: var(--serie-cinza);
+    --series-1: var(--serie-marca);
+    --series-2: var(--serie-azul);
+    --series-3: var(--serie-ambar);
+    --series-4: var(--serie-claro);
+    --series-5: var(--serie-cinza);
     --grid: var(--aura-line);
     --media: 0 0% 80%;
     --axis: var(--aura-gray-500);
@@ -167,19 +181,24 @@
     --emerald-glow: 158 64% 40%;
     --warning: 32 95% 40%;
 
-    --crit: 0 72% 48%;
-    --warn: 24 90% 45%;
-    --warn-soft: 32 95% 40%;
+    /* Quatro níveis, quatro matizes, todos acima de 3:1 sobre branco.
+       --attention estava em 45 93% 42% = 2,48:1, abaixo até do mínimo de
+       elemento gráfico; e warn e warn-soft estavam a 1,03:1 um do outro. */
+    --crit: 4 78% 47%;            /* #D5271A  5,07:1 */
+    --warn: 25 92% 47%;           /* #E6650A  3,36:1 */
+    --warn-soft: 38 95% 33%;      /* #A46904  4,54:1 */
     --ok: 160 84% 30%;
-    --attention: 45 93% 42%;
-    --attention-text: 32 95% 36%;
-    --price-hot: 24 90% 45%;
+    --attention: 48 95% 23%;      /* #725C03  6,45:1 */
+    --attention-text: 38 95% 33%;
+    --price-hot: 25 92% 47%;
     --price-cool: 192 85% 36%;
 
-    --chart-1: 156 79% 37%;
-    --chart-4: 222 47% 11%;
-    --series-1: 156 79% 37%;
-    --series-4: 222 47% 11%;
+    /* Mesma ordem de matiz do tema escuro, com a luminosidade invertida. */
+    --serie-marca:  156 72% 36%;  /* #1A9E69   3,43:1 */
+    --serie-ambar:   42 88% 32%;  /* #996E0A   4,55:1 */
+    --serie-azul:   205 78% 34%;  /* #13629A   6,48:1 */
+    --serie-cinza:  215 14% 28%;  /* #3D4651   9,59:1 */
+    --serie-claro:    0  0% 18%;  /* #2E2E2E  13,60:1 — no claro, é o escuro */
     --media: 0 0% 45%;
 
     --sidebar-background: 0 0% 100%;
