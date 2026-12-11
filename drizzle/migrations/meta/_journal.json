@@ -309,6 +309,13 @@
       "when": 1796997828418,
       "tag": "0043_ml_ads_resumo_diario_idx",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797007952147,
+      "tag": "0044_lojas_automaticas_grupo_autorizado",
+      "breakpoints": true
     }
   ]
 }

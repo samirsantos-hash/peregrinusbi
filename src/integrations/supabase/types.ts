@@ -1526,6 +1526,22 @@ export type Database = {
         }
         Relationships: []
       }
+      lojas_acesso_automatico: {
+        Row: {
+          autorizado_em: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          autorizado_em?: string
+          user_id: string
+        }
+        Update: {
+          autorizado_em?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       meli_campaigns: {
         Row: {
           created_at: string
