@@ -4139,3 +4139,26 @@ html.dark body.painel-ativo .peregrinus-panel {
 .peregrinus-panel.peregrinus-panel .resumo-compacto .ds-kpi :is(dt, .ds-rotulo) { font-size: 12px; line-height: 16px; }
 .peregrinus-panel.peregrinus-panel .resumo-compacto .ds-kpi .ds-kpi,
 .peregrinus-panel.peregrinus-panel .resumo-compacto .ds-kpi [class*="backdrop-blur"] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+/* ── Teste: Resumo com o visual do catálogo oemsz26 (src/config/visualTeste.ts) ── */
+.peregrinus-panel .resumo-catalogo-oemsz {
+  --background: 60 9% 98%; --foreground: 24 10% 10%; --card: 0 0% 100%; --card-foreground: 24 10% 10%;
+  --muted: 60 5% 96%; --muted-foreground: 25 5% 45%; --border: 20 6% 90%; --primary: 38 92% 50%; --primary-foreground: 24 10% 10%;
+  --panel-text: 24 10% 10%; --panel-text-muted: 25 5% 45%; --panel-canvas: 60 9% 98%;
+  --chart-1: 38 92% 50%; --chart-2: 24 10% 10%; --chart-3: 25 5% 45%; --chart-4: 24 6% 83%; --chart-5: 149 80% 90%;
+  --series-1: 38 92% 50%; --series-2: 24 10% 10%; --series-3: 25 5% 45%; --series-4: 24 6% 83%; --series-5: 149 80% 90%;
+  background: #FAFAF9; color: #1C1917; border-radius: 16px; padding: 16px;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-variant-numeric: tabular-nums;
+}
+.peregrinus-panel .resumo-catalogo-oemsz * { font-family: inherit !important; }
+.peregrinus-panel .resumo-catalogo-oemsz :is(.ds-kpi, .glass-card, .ds-glass-surface, .cartao-branco, [class*="bg-card"], section > div[class*="rounded"]) {
+  background: #FFFFFF !important; border: 1px solid #E7E5E4 !important; border-radius: 12px !important;
+  box-shadow: 0 1px 2px rgb(28 25 23 / .05) !important; color: #1C1917;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+.peregrinus-panel .resumo-catalogo-oemsz *::before, .peregrinus-panel .resumo-catalogo-oemsz *::after { backdrop-filter: none !important; animation: none !important; }
+.peregrinus-panel .resumo-catalogo-oemsz :is(.ds-kpi, .glass-card, .ds-glass-surface)::after { background-image: none !important; }
+.peregrinus-panel .resumo-catalogo-oemsz :is(h2, h3, .ds-rotulo) { color: #57534E !important; font-weight: 600; letter-spacing: 0; }
+.peregrinus-panel .resumo-catalogo-oemsz :is(.text-muted-foreground, small) { color: #78716C !important; }
+.peregrinus-panel .resumo-catalogo-oemsz :is(.text-primary, [class*="text-emerald"], [class*="text-green"]) { color: #B45309 !important; }
+.peregrinus-panel .resumo-catalogo-oemsz [class*="badge"], .peregrinus-panel .resumo-catalogo-oemsz .ds-selo { background: #FEF3C7 !important; color: #92400E !important; }

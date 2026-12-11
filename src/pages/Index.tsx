@@ -1,4 +1,5 @@
 import AguiaLogo from "@/components/aura/AguiaLogo";
+import { RESUMO_CATALOGO_OEMSZ } from "@/config/visualTeste";
 import MarcaEcom from "@/components/MarcaEcom";
 import { useState, useMemo, useEffect, useCallback, useRef, lazy, Suspense, startTransition } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -607,7 +608,7 @@ const Index = () => {
                     <NovidadesPrompt />
                     <JuniorActionBanner abaId="efficiency" dados={dadosJunior} />
                     {paginaDe("efficiency") === "geral" && selectedSeller && <PerfilReputacao seller={sellers.find(s => s.id === selectedSeller)} repLevel={[...displayKpis].sort((a,b) => b.date.localeCompare(a.date))[0]?.repLevel} />}
-                    <div className="resumo-compacto"><ResumoLojaApi pagina={paginaDe("efficiency")} custId={sellerCustIdMap[selectedSeller]} historico={
+                    <div className={RESUMO_CATALOGO_OEMSZ ? "resumo-compacto resumo-catalogo-oemsz" : "resumo-compacto"}><ResumoLojaApi pagina={paginaDe("efficiency")} custId={sellerCustIdMap[selectedSeller]} historico={
                       <>
                         {isConsolidado && <CarteiraNaSecao secao="efficiency" />}
                         {!isConsolidado && (() => {
