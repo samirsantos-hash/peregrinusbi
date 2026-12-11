@@ -4068,3 +4068,21 @@ html.dark body.painel-ativo {
   background-color: hsl(var(--panel-environment-deep));
   background-image: none;
 }
+
+/* Fundo sólido no tema escuro, só no painel: o painel pinta o próprio verde
+   sólido e as camadas decorativas atrás dele (ambiente, linhas, chuva) saem. */
+html.dark body.painel-ativo,
+html.dark body.painel-ativo .peregrinus-panel {
+  background: hsl(var(--panel-environment-deep)) !important;
+  background-image: none !important;
+}
+html.dark body.painel-ativo .painel-ambiente,
+html.dark body.painel-ativo .painel-ambiente-linhas,
+html.dark body.painel-ativo .chuva-painel,
+html.dark body.painel-ativo .aura-canvas {
+  display: none !important;
+}
+html.dark body.painel-ativo .peregrinus-panel::before,
+html.dark body.painel-ativo .peregrinus-panel::after {
+  background-image: none !important;
+}
