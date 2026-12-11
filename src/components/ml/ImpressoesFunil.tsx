@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useContaMl } from '@/components/dashboard/RupturaApi';
-import { fetchAllRows } from '@/lib/fetchAllRows';
 import { resumirImpressoesAds } from '@/lib/impressoesAds';
 import { num } from '@/lib/format';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -10,11 +9,13 @@ import { DeltaCapsula } from '@/components/dashboard/visaoGeral/KpiVidro';
 export default function ImpressoesFunil({ custId, atual, anterior }: { custId: string; atual: string[]; anterior: string[] }) {
   const conta = useContaMl(custId);
   const datas = [...anterior, ...atual].sort();
-  const q = useQuery({ queryKey: ['funil-impressoes-ads', conta.data, datas[0], datas[datas.length - 1]], enabled: !!conta.data && datas.length > 0, staleTime: 300_000,
+  const inicio = datas[0] ?? '';
+  const fim = datas[datas.length - 1] ?? '';
+  const q = useQuery({ queryKey: ['ml-ads-resumo-diario', conta.data, inicio, fim], enabled: !!conta.data && datas.length > 0, staleTime: 300_000,
     queryFn: async () => {
-      const r = await fetchAllRows<{ dia: string; prints: number | null }>((de, ate) => supabase.from('ml_ads_metrics_daily').select('dia,prints').eq('account_id', conta.data ?? '').eq('nivel','campanha').gte('dia',datas[0]).lte('dia',datas[datas.length - 1]).order('dia').order('campaign_id').range(de,ate));
-      if (r.error) throw r.error;
-      return r.data;
+      const { data, error } = await supabase.rpc('ml_ads_resumo_diario', { p_account_id: conta.data ?? '', p_inicio: inicio, p_fim: fim });
+      if (error) throw error;
+      return (data ?? []).map((r) => ({ dia: r.dia, prints: r.prints == null ? null : Number(r.prints), cost: r.cost == null ? null : Number(r.cost) }));
     }, retry: false });
   const a = resumirImpressoesAds(atual, q.data ?? []), p = resumirImpressoesAds(anterior, q.data ?? []);
   const comparavel = a.cobertura === a.dias && p.cobertura === p.dias && a.total != null && p.total != null && p.total > 0;

@@ -4908,6 +4908,14 @@ export type Database = {
           unidades_ant: number
         }[]
       }
+      ml_ads_resumo_diario: {
+        Args: { p_account_id: string; p_fim: string; p_inicio: string }
+        Returns: {
+          cost: number
+          dia: string
+          prints: number
+        }[]
+      }
       ml_agendar_backfill: {
         Args: { p_account_id: string; p_meses?: number }
         Returns: number

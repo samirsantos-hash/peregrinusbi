@@ -1,14 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useContaMl } from '@/components/dashboard/RupturaApi';
-import { fetchAllRows } from '@/lib/fetchAllRows';
 import { metaInvestimentoAdsCoberta } from '@/lib/analiseDiaria';
 import { brl, num } from '@/lib/format';
 import KpiVidro from '@/components/dashboard/visaoGeral/KpiVidro';
 import { Skeleton } from '@/components/ui/skeleton';
 
 type Periodo = { inicio: string; fim: string };
-type Linha = { dia: string; campaign_id: number; cost: number | null };
 type Serie = { data: string; faturamento: number }[];
 type Props = { custId: string; periodo: Periodo; anteriorPeriodo: Periodo; faturamento: number; faturamentoAnterior: number; serie: Serie; serieAnterior: Serie };
 
@@ -16,16 +14,17 @@ export function useInvestimentoAdsResumo({ custId, periodo, anteriorPeriodo, ser
   const conta = useContaMl(custId);
   const accountId = conta.data;
   const q = useQuery({
-    queryKey: ['resumo-meta-ads', accountId, anteriorPeriodo.inicio, periodo.fim],
+    queryKey: ['ml-ads-resumo-diario', accountId, anteriorPeriodo.inicio, periodo.fim],
     enabled: !!accountId,
     staleTime: 300_000,
     queryFn: async () => {
-      const { data, error } = await fetchAllRows<Linha>((de, ate) => supabase.from('ml_ads_metrics_daily')
-        .select('dia, campaign_id, cost').eq('account_id', accountId ?? '').eq('nivel', 'campanha')
-        .gte('dia', anteriorPeriodo.inicio).lte('dia', periodo.fim)
-        .order('dia').order('campaign_id').range(de, ate));
+      const { data, error } = await supabase.rpc('ml_ads_resumo_diario', {
+        p_account_id: accountId ?? '',
+        p_inicio: anteriorPeriodo.inicio,
+        p_fim: periodo.fim,
+      });
       if (error) throw error;
-      return data;
+      return (data ?? []).map((r) => ({ dia: r.dia, prints: r.prints == null ? null : Number(r.prints), cost: r.cost == null ? null : Number(r.cost) }));
     },
   });
   const rows = !q.error && accountId ? q.data ?? [] : [];

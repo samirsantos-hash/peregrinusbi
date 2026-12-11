@@ -2,7 +2,7 @@ import { podeExportar } from '@/lib/permissaoExportar';
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, Download } from "lucide-react";
-import * as XLSX from "xlsx";
+import { carregarXlsx } from "@/lib/export/lazy";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -107,6 +107,7 @@ export default function RupturaApi({ accountId, custId, planilha }: { accountId:
 
   const baixar = async () => {
     if (!(await podeExportar())) return;
+    const XLSX = await carregarXlsx();
     const ws = XLSX.utils.json_to_sheet(vis.map((l) => ({
       MLB: l.itemId, Título: l.titulo, "Vendas 7d": l.vendas7d ?? "", "Estoque (ML)": l.estoque ?? "", "Preço (ML)": l.preco ?? "",
       "Cobertura (dias)": l.cobertura ?? "", "Enviar p/ Full (4 sem.)": l.envio ?? "", "Valor do envio": l.valorEnvio ?? "",

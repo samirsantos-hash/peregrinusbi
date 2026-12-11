@@ -1,4 +1,4 @@
-import * as XLSX from 'xlsx';
+import { carregarXlsx } from '@/lib/export/lazy';
 import { CORTES_PADRAO, EIXO_DA_DIMENSAO, PESOS, ROTULO_DIMENSAO, ROTULO_QUADRANTE, type Diagnostico, type Dimensao, type lotesDeCorrecao } from './diagnostico';
 
 type Lote = ReturnType<typeof lotesDeCorrecao>[number];
@@ -14,7 +14,8 @@ export interface ExportacaoDiagnostico {
 const texto = (s: string) => /^[\s]*[=+\-@]/.test(s) ? `'${s}` : s;
 const nomeLote = (g: string) => g === 'indefinido' ? 'Sem gargalo definido' : ROTULO_DIMENSAO[g as Dimensao];
 
-export function criarExcelDiagnostico(dados: ExportacaoDiagnostico): ArrayBuffer {
+export async function criarExcelDiagnostico(dados: ExportacaoDiagnostico): Promise<ArrayBuffer> {
+  const XLSX = await carregarXlsx();
   const anuncios: Record<string, string | number | null>[] = [];
   const dimensoes: Record<string, string | number | null>[] = [];
   for (const lote of dados.lotes) for (const item of lote.itens) {

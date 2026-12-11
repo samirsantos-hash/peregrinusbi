@@ -3,7 +3,7 @@ import { validarArquivoUpload } from "@/lib/uploadGuard";
 import { useState, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import { Upload, CheckCircle, Loader2, FileWarning, FileText, X } from "lucide-react";
-import * as XLSX from "xlsx";
+import { carregarXlsx } from "@/lib/export/lazy";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
@@ -118,6 +118,7 @@ const CsvUploadModal = ({ onSuccess, uploadType = "cpp_mensal", label }: CsvUplo
     let text: string;
     if (ext === ".xlsx") {
       const buffer = await file.arrayBuffer();
+      const XLSX = await carregarXlsx();
       const wb = XLSX.read(buffer, { type: "array" });
       const ws = wb.Sheets[wb.SheetNames[0]];
       text = XLSX.utils.sheet_to_csv(ws, { FS: ";" });

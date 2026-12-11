@@ -1,7 +1,7 @@
 /* Ingestão do relatório nativo de Vendas do Mercado Livre / Mercado Shops.
  * Trata as armadilhas mapeadas: cabeçalho móvel, colunas homônimas,
  * "março" truncado por \w, e deslocamento de dia por toISOString(). */
-import * as XLSX from "xlsx";
+import { carregarXlsx } from "@/lib/export/lazy";
 
 export type PedidoML = {
   id: string; dt: Date; dia: string; mes: string; dow: number; hora: number;
@@ -41,8 +41,8 @@ const MESES: Record<string, number> = {
 export function parseDataML(v: unknown): Date | null {
   if (v instanceof Date && !isNaN(v.getTime())) return v;
   if (typeof v === "number" && v > 20000 && v < 80000) {
-    const d = XLSX.SSF ? XLSX.SSF.parse_date_code(v) : null;
-    if (d) return new Date(d.y, d.m - 1, d.d, d.H || 0, d.M || 0);
+    const u = new Date(Date.UTC(1899, 11, 30) + Math.round(v * 86400) * 1000);
+    if (!isNaN(u.getTime())) return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate(), u.getUTCHours(), u.getUTCMinutes());
   }
   const s = String(v ?? "").trim();
   if (!s) return null;
@@ -167,6 +167,7 @@ export async function lerPlanilhaML(
   onProgress?.(5, "Lendo o arquivo");
   const buf = await file.arrayBuffer();
   onProgress?.(20, "Decodificando a planilha");
+  const XLSX = await carregarXlsx();
   const wb = XLSX.read(buf, { type: "array", cellDates: true });
   const sheetName = wb.SheetNames.find((n) => norm(n).includes("vendas")) || wb.SheetNames[0];
   const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, raw: true, defval: "" }) as unknown[][];

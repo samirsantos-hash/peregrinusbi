@@ -57,7 +57,7 @@ export default function DiagnosticoDoisEixos({ custId, contaId }: { custId: stri
     setExportando(true);
     try {
       if (!(await podeExportar())) return;
-      const arquivo = criarExcelDiagnostico({ custId, periodo: vendas.data.periodo, lotes: selecionado ? [selecionado] : calc.lotes, porMlb: calc.porMlb, titulos: calc.titulos });
+      const arquivo = await criarExcelDiagnostico({ custId, periodo: vendas.data.periodo, lotes: selecionado ? [selecionado] : calc.lotes, porMlb: calc.porMlb, titulos: calc.titulos });
       const blob = new Blob([arquivo], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');

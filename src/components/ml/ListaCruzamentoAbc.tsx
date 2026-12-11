@@ -1,5 +1,5 @@
 import { FileSpreadsheet, FileText } from 'lucide-react';
-import * as XLSX from 'xlsx';
+import { carregarXlsx } from '@/lib/export/lazy';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { podeExportar } from '@/lib/permissaoExportar';
@@ -26,6 +26,7 @@ export default function ListaCruzamentoAbc({ grupo, itens, periodo, onClose }: {
 
   async function excel() {
     if (!(await podeExportar())) return;
+    const XLSX = await carregarXlsx();
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(linhas()), 'Anúncios');
     baixar(new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `${nome}.xlsx`);

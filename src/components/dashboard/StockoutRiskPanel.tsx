@@ -2,7 +2,7 @@ import { podeExportar } from '@/lib/permissaoExportar';
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { Package, Copy, CheckCircle, ExternalLink, AlertTriangle, Download } from "lucide-react";
-import * as XLSX from "xlsx";
+import { carregarXlsx } from "@/lib/export/lazy";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import TooltipInfo from "./TooltipInfo";
@@ -212,6 +212,7 @@ const StockoutRiskPanel = ({ sellerId, custId }: Props) => {
                   "Status": sevLabel[r.severidade],
                   "Link ML": r.mlbLink || "",
                 }));
+                const XLSX = await carregarXlsx();
                 const ws = XLSX.utils.json_to_sheet(rows);
                 ws["!cols"] = [
                   { wch: 14 }, { wch: 48 }, { wch: 10 }, { wch: 16 },
