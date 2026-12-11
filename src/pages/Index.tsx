@@ -607,7 +607,7 @@ const Index = () => {
                     <NovidadesPrompt />
                     <JuniorActionBanner abaId="efficiency" dados={dadosJunior} />
                     {paginaDe("efficiency") === "geral" && selectedSeller && <PerfilReputacao seller={sellers.find(s => s.id === selectedSeller)} repLevel={[...displayKpis].sort((a,b) => b.date.localeCompare(a.date))[0]?.repLevel} />}
-                    <ResumoLojaApi pagina={paginaDe("efficiency")} custId={sellerCustIdMap[selectedSeller]} historico={
+                    <div className="resumo-compacto"><ResumoLojaApi pagina={paginaDe("efficiency")} custId={sellerCustIdMap[selectedSeller]} historico={
                       <>
                         {isConsolidado && <CarteiraNaSecao secao="efficiency" />}
                         {!isConsolidado && (() => {
@@ -637,7 +637,7 @@ const Index = () => {
                           );
                         })()}
                       </>
-                    } />
+                    } /></div>
                   </TabsContent>
                   <TabsContent value="pock" forceMount={visitadas.has("pock") || undefined} className="mt-0 space-y-5 data-[state=inactive]:hidden">
                     {paginaDe("pock") === "resumo" && <PockPanel
