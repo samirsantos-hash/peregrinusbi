@@ -1,3 +1,6 @@
+import { NIVEIS_CLIENTE, type NivelCliente } from "@/lib/permissoes";
+import { pendenciasCriacao } from "@/lib/criacaoAcesso";
+import { ChecklistPendencias } from "@/components/admin/ChecklistPendencias";
 import { useState, useEffect, useMemo } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -39,6 +42,8 @@ export default function EditPortfolioModal({ open, onOpenChange, portfolio, sell
   const [showCreate, setShowCreate] = useState(false);
   const [newEmail, setNewEmail] = useState("");
   const [newRole, setNewRole] = useState<"user" | "gerente" | "admin">("user");
+  const [newNivel, setNewNivel] = useState<NivelCliente | "">("");
+  const [pendencias, setPendencias] = useState<string[]>([]);
   const [newPassword, setNewPassword] = useState("");
   const [creating, setCreating] = useState(false);
   const [createdCreds, setCreatedCreds] = useState<{ email: string; password: string } | null>(null);
@@ -124,18 +129,8 @@ export default function EditPortfolioModal({ open, onOpenChange, portfolio, sell
   };
 
   const handleCreateUser = async () => {
-    if (!newEmail.trim()) {
-      toast({ title: "Informe o e-mail", variant: "destructive" });
-      return;
-    }
-    if (newRole !== "admin" && selectedCustIds.length === 0) {
-      toast({ title: "A carteira precisa ter ao menos uma loja", variant: "destructive" });
-      return;
-    }
-    if (newPassword.trim() && newPassword.trim().length < 8) {
-      toast({ title: "A senha deve ter no mínimo 8 caracteres", variant: "destructive" });
-      return;
-    }
+    const faltas = pendenciasCriacao({ email: newEmail, role: newRole, lojas: selectedCustIds.length, nivel: newNivel, senha: newPassword });
+    if (faltas.length) { setPendencias(faltas); return; }
     setCreating(true);
     try {
       const { data, error } = await supabase.functions.invoke("admin-users", {
@@ -145,6 +140,7 @@ export default function EditPortfolioModal({ open, onOpenChange, portfolio, sell
           cnpj: null,
           allowedCustIds: newRole === "admin" ? [] : selectedCustIds,
           role: newRole,
+          nivel: newRole === "admin" ? undefined : newNivel,
           password: newPassword.trim() || undefined,
         },
       });
@@ -384,6 +380,13 @@ export default function EditPortfolioModal({ open, onOpenChange, portfolio, sell
                       <SelectItem value="admin">Admin</SelectItem>
                     </SelectContent>
                   </Select>
+                  {newRole !== "admin" && <Select value={newNivel} onValueChange={(v) => setNewNivel(v as NivelCliente)}>
+                        <SelectTrigger><SelectValue placeholder="Selecione o nível" /></SelectTrigger>
+                        <SelectContent>
+                          {NIVEIS_CLIENTE.map((n) => <SelectItem key={n.id} value={n.id}>{n.nome}</SelectItem>)}
+                        </SelectContent>
+                      </Select>}
+                  <ChecklistPendencias pendencias={pendencias} onClose={() => setPendencias([])} />
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs">Senha provisória</Label>

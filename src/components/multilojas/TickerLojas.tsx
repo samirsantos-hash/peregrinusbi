@@ -1,3 +1,4 @@
+import { IconeIndicador } from "@/components/ds/IconeIndicador";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Pause, Play, ChevronLeft, ChevronRight } from "lucide-react";
@@ -202,16 +203,27 @@ const TickerLojas = ({ base, prev, dias, periodoAtual, periodoAnterior, onSeleci
     if (semAnimacao || !rodando || pausadoPorFoco) return;
     let raf = 0;
     let anterior = performance.now();
+    let visivel = true;
+    let ultimoPx = NaN;
     const largura = ordenadas.length * (LARGURA + GAP);
     const passo = (t: number) => {
-      const dt = (t - anterior) / 1000;
+      raf = 0;
+      if (!visivel || document.hidden) return;
+      const dt = Math.min(0.1, (t - anterior) / 1000);
+      // ~30 quadros/s: suficiente para 40 px/s e metade do trabalho do navegador.
+      if (dt < 1 / 32) { raf = requestAnimationFrame(passo); return; }
       anterior = t;
       offset.current = (offset.current + VELOCIDADE * dt) % (largura || 1);
-      if (trackRef.current) trackRef.current.style.transform = `translateX(${-offset.current}px)`;
+      const px = Math.round(offset.current);
+      if (px !== ultimoPx && trackRef.current) { ultimoPx = px; trackRef.current.style.transform = `translate3d(${-px}px,0,0)`; }
       raf = requestAnimationFrame(passo);
     };
-    raf = requestAnimationFrame(passo);
-    return () => cancelAnimationFrame(raf);
+    const retomar = () => { if (!raf && visivel && !document.hidden) { anterior = performance.now(); raf = requestAnimationFrame(passo); } };
+    const obs = vieportRef.current ? new IntersectionObserver(([e]) => { visivel = e.isIntersecting; retomar(); }) : null;
+    if (obs && vieportRef.current) obs.observe(vieportRef.current);
+    document.addEventListener("visibilitychange", retomar);
+    retomar();
+    return () => { cancelAnimationFrame(raf); obs?.disconnect(); document.removeEventListener("visibilitychange", retomar); };
   }, [semAnimacao, rodando, pausadoPorFoco, ordenadas.length]);
 
   const alternarPlay = () => {
@@ -263,7 +275,7 @@ const TickerLojas = ({ base, prev, dias, periodoAtual, periodoAnterior, onSeleci
             <div className="flex items-baseline justify-between gap-2">
               <span className="text-[18px] font-bold tabular-nums leading-tight">{formatar(metrica, l.valor)}</span>
               <span className={`text-[13px] font-semibold tabular-nums ${cor}`}>
-                <span aria-hidden>{seta} </span>{textoDelta}
+                <IconeIndicador simbolo={seta} className="h-3 w-3 mr-1" />{textoDelta}
               </span>
             </div>
             {l.basePequena && <div className="text-[10px] text-muted-foreground leading-none">base pequena</div>}
@@ -295,7 +307,7 @@ const TickerLojas = ({ base, prev, dias, periodoAtual, periodoAnterior, onSeleci
               <span>sem base de comparação</span>
             ) : (
               <span className={indice.dGrupo >= 0 ? "text-emerald" : "text-destructive"}>
-                <span aria-hidden>{indice.dGrupo >= 0 ? "▲" : "▼"} </span>
+                <IconeIndicador simbolo={indice.dGrupo >= 0 ? "▲" : "▼"} className="h-3 w-3 mr-1" />
                 {indice.dGrupo >= 0 ? "+" : ""}{(indice.dGrupo * 100).toFixed(1).replace(".", ",")}% vs. período anterior
               </span>
             )}

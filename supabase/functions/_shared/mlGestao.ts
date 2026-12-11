@@ -87,6 +87,19 @@ export function caminhoRecurso(resource: string): string | null {
   return resource;
 }
 
+// Unsigned provider notices: each topic accepts only its documented resource shape, so forged paths never reach the store's token.
+const RECURSO_POR_TOPICO: Record<TopicoGestao, RegExp> = {
+  questions: /^\/questions\/\d{1,20}$/,
+  items: /^\/items\/MLB\d{1,20}$/,
+  price_suggestion: /^\/suggestions\/items\/MLB\d{1,20}\/details$/,
+  public_offers: /^\/seller-promotions\/offers\/OFFER-MLB\d{1,20}-\d{1,20}$/,
+  public_candidates: /^\/seller-promotions\/candidates\/CANDIDATE-MLB\d{1,20}-\d{1,20}$/,
+};
+
+export function recursoDoTopico(topic: string, resource: string): boolean {
+  return topicoAceito(topic) && RECURSO_POR_TOPICO[topic].test(resource);
+}
+
 export function segredoConfere(informado: string, esperado: string): boolean {
   if (!esperado || informado.length !== esperado.length) return false;
   let diff = 0;
@@ -169,6 +182,7 @@ export function decidirIdempotencia(
 
 export function traduzirErroMl(status: number, codigo: string | null, mensagem: string | null): string {
   const c = (codigo ?? "").toLowerCase();
+  if (c.includes("mclics") && c.includes("unauthorized")) return "O Mercado Livre não liberou alterar Publicidade para o usuário que conectou esta loja. Conecte com o dono da conta ou um usuário com permissão de Publicidade.";
   if (status === 401 || c === "unauthorized" || c === "invalid_token") return "A autorização da conta expirou. Conecte de novo.";
   if (status === 403 || c.includes("unauthorized") || c === "forbidden") return "O Mercado Livre recusou esta ação. Falta permissão no aplicativo.";
   if (status === 404) return "O Mercado Livre não encontrou este recurso.";

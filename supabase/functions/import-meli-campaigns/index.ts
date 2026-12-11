@@ -1,3 +1,4 @@
+import { exigirPermissao, escopoImportacao } from '../_shared/permissoes.ts';
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireEnv } from "../_shared/env.ts";
 import { fetchAllSellers } from "../_shared/sellers.ts";
@@ -20,6 +21,8 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+  const checklistNegado = await exigirPermissao(req, 'dados.importar', true); if (checklistNegado) return checklistNegado;
+  const podeLoja = await escopoImportacao(req);
 
   try {
     const supabaseUrl = requireEnv("SUPABASE_URL");
@@ -68,7 +71,7 @@ Deno.serve(async (req) => {
     const sellerRows = await fetchAllSellers(supabase);
     const sellerMap = new Map<string, string>();
     for (const s of sellerRows || []) {
-      sellerMap.set(s.cust_id, s.id);
+      if (podeLoja(s.cust_id)) sellerMap.set(s.cust_id, s.id);
     }
 
     // Deduplicate by composite key
@@ -109,7 +112,10 @@ Deno.serve(async (req) => {
 
     if (rows.length > 0) {
       // Delete existing for fresh import
-      await supabase.from("meli_campaigns").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+      const sellersImportados = Array.from(new Set(rows.map((r) => r.seller_id as string)));
+      for (let i = 0; i < sellersImportados.length; i += 200) {
+        await supabase.from("meli_campaigns").delete().in("seller_id", sellersImportados.slice(i, i + 200));
+      }
 
       let inserted = 0;
       for (let i = 0; i < rows.length; i += 200) {
