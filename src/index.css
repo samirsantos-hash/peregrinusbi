@@ -4086,3 +4086,25 @@ html.dark body.painel-ativo .peregrinus-panel::before,
 html.dark body.painel-ativo .peregrinus-panel::after {
   background-image: none !important;
 }
+
+/* Fundo verde sólido: a cor exibida e os materiais usam o mesmo canvas.
+   Os aliases são reatados aqui porque regras anteriores os resolvem
+   independentemente de --aura-red-400. Tema claro permanece intacto. */
+html.dark,
+html.dark body,
+html.dark #root,
+html.dark body.painel-ativo,
+html.dark body.painel-ativo .peregrinus-panel {
+  --panel-canvas: 156 50% 10%; /* #0D261C */
+  --panel-environment-deep: var(--panel-canvas);
+  --panel-environment-fill: hsl(var(--panel-canvas));
+  --panel-environment-mist: none;
+  --aura-red-400: 7 86% 60%;
+  --panel-negative: var(--aura-red-400);
+  --panel-status-critical: var(--aura-red-400);
+  --crit: var(--aura-red-400);
+  --ec-vermelho: var(--aura-red-400);
+  --price-hot: var(--aura-red-400);
+  background-color: hsl(var(--panel-canvas)) !important;
+  background-image: none !important;
+}
