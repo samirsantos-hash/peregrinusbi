@@ -32,7 +32,7 @@ export default function ResumoExecutivo({ diario, de, ate, custId }: { diario: K
   const periodo = formatarPeriodoBr(d.ini, d.fim);
 
   return (
-    <div className="space-y-5">
+    <div className="resumo-compacto space-y-5">
       <SinergiaIndicadores compacto custId={custId} de={d.ini} ate={d.fim} fonte={`Histórico importado · ${periodo}`} pontos={d.serie.map(k => ({ data: k.date.slice(0, 10), investimento: k.adsInvestment ?? null, faturamento: k.tgmv ?? null, receitaAds: k.tgmvPads ?? null, visitas: k.visitsMedidas === false ? null : k.visits ?? null, cancelamentos: k.repCancellationsRate ?? null }))} />
       <section aria-label="Resultado da loja">
         <h2 className="ds-rotulo mb-2">1 · Resultado da loja · {periodo}</h2>
@@ -45,7 +45,7 @@ export default function ResumoExecutivo({ diario, de, ate, custId }: { diario: K
       </section>
 
       <section aria-label="Tráfego e aquisição" className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <div className="ds-kpi rounded-2xl p-5 lg:col-span-2 min-w-0">
+        <div className="ds-kpi rounded-2xl p-4 lg:col-span-2 min-w-0">
           <h2 className="ds-rotulo mb-3">2 · Investimento em Ads × visitas · {periodo}</h2>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">

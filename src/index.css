@@ -4129,3 +4129,13 @@ html.dark body.painel-ativo .peregrinus-panel {
   :is(.ds-kpi, .glass-card, .ds-glass-surface, div[class*="rounded"][class*="bg-card"]) {
   box-shadow: inset 0 1px 0 hsl(0 0% 100% / .04) !important;
 }
+
+/* Piloto do Resumo (modelo aprovado em 11/12): espaços por conteúdo,
+   rótulos legíveis, sem vidro sobre vidro. Cores, dados e fundo intactos. */
+.peregrinus-panel .resumo-compacto { --resumo-gap: 12px; }
+.peregrinus-panel .resumo-compacto > section + section { margin-top: 20px; }
+.peregrinus-panel .resumo-compacto :is(.grid) { gap: var(--resumo-gap); }
+.peregrinus-panel.peregrinus-panel .resumo-compacto .ds-kpi { padding: 16px; min-height: 0; gap: 8px; }
+.peregrinus-panel.peregrinus-panel .resumo-compacto .ds-kpi :is(dt, .ds-rotulo) { font-size: 12px; line-height: 16px; }
+.peregrinus-panel.peregrinus-panel .resumo-compacto .ds-kpi .ds-kpi,
+.peregrinus-panel.peregrinus-panel .resumo-compacto .ds-kpi [class*="backdrop-blur"] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
