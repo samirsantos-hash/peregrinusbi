@@ -287,11 +287,7 @@ html body [data-ui-surface="sheet"].listing-detail-sheet {
   }
   html.light {
     color-scheme: light;
-    background-image:
-      radial-gradient(60% 40% at 50% -5%, rgba(255,255,255,1), transparent 62%),
-      radial-gradient(35% 55% at 4% 60%, rgba(20,168,108,.10), transparent 70%),
-      radial-gradient(30% 50% at 98% 35%, rgba(200,210,215,.45), transparent 70%),
-      linear-gradient(180deg, #F8F9FA 0%, #F1F3F5 60%, #ECEFF1 100%);
+    background-image: none;
   }
   body {
     @apply text-foreground font-sans antialiased;
@@ -2610,8 +2606,8 @@ html.light {
   --day-yellow: 54 68% 86%;
   --day-ink: 150 7% 10%;
   --day-muted: 150 5% 34%;
-  --day-environment: linear-gradient(125deg, hsl(var(--day-gray)) 5%, hsl(var(--day-green)) 43%, hsl(var(--day-yellow)) 76%, hsl(var(--reference-glass-white)) 100%);
-  --reference-glass-fill: linear-gradient(135deg, hsl(var(--reference-glass-white) / .6), hsl(var(--reference-glass-white) / .2) 48%, hsl(var(--reference-glass-white) / .38)), linear-gradient(125deg, hsl(var(--day-green) / .12), transparent 48%, hsl(var(--day-yellow) / .16));
+  --day-environment: hsl(210 17% 97%);
+  --reference-glass-fill: linear-gradient(135deg, hsl(var(--reference-glass-white) / .6), hsl(var(--reference-glass-white) / .2) 48%, hsl(var(--reference-glass-white) / .38));
   --reference-glass-edge: hsl(var(--reference-glass-white) / .8);
   --reference-glass-shadow: inset 0 1px 0 hsl(var(--reference-glass-white) / .95), inset 1px 0 0 hsl(var(--reference-glass-white) / .5), 0 8px 24px hsl(var(--reference-glass-black) / .08);
   --reference-glass-corner: linear-gradient(135deg, hsl(var(--reference-glass-white)), hsl(var(--reference-glass-white) / .35) 18%, transparent 42%, transparent 72%, hsl(var(--reference-glass-green) / .16));
@@ -2629,7 +2625,7 @@ html.light body.painel-ativo {
   --panel-nav-fill: var(--reference-glass-fill);
   --panel-shadow: var(--reference-glass-shadow);
   --panel-environment-fill: var(--day-environment);
-  --panel-environment-mist: linear-gradient(118deg, transparent 8%, hsl(var(--reference-glass-white) / .4) 35%, transparent 55%, hsl(var(--day-yellow) / .3) 78%, transparent 100%);
+  --panel-environment-mist: none;
   --panel-text: var(--day-ink);
   --panel-text-secondary: var(--day-muted);
   --panel-stroke: hsl(var(--reference-glass-black) / .1);
