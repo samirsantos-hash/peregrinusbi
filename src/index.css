@@ -276,12 +276,7 @@ html body [data-ui-surface="sheet"].listing-detail-sheet {
   html {
     color-scheme: dark;
     background-color: #0B0F17;
-    background-image:
-      radial-gradient(60% 40% at 50% -5%, rgba(255,255,255,.06), transparent 62%),
-      radial-gradient(35% 55% at 4% 60%, rgba(20,168,108,.10), transparent 70%),
-      radial-gradient(30% 50% at 98% 35%, rgba(255,255,255,.04), transparent 70%),
-      radial-gradient(18% 30% at 8% 100%, rgba(20,168,108,.14), transparent 70%),
-      linear-gradient(180deg, #121826 0%, #0E131C 50%, #0B0F17 100%);
+    background-image: none;
     background-attachment: fixed;
     scroll-behavior: smooth;
   }
@@ -822,9 +817,7 @@ button:not(:disabled), [role="button"], [role="tab"], a[href] { -webkit-tap-high
   min-width: 0;
   border-radius: 1.25rem;
   padding: 1.25rem 1.15rem 1.5rem;
-  background:
-    radial-gradient(120% 80% at 0% 0%, rgb(20 168 108 / 0.07), transparent 55%),
-    linear-gradient(180deg, var(--noite-canvas-2) 0%, var(--noite-canvas) 100%);
+  background: var(--noite-canvas);
   border: 1px solid var(--noite-borda);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.05),
@@ -1098,7 +1091,7 @@ button:not(:disabled), [role="button"], [role="tab"], a[href] { -webkit-tap-high
 .resumo-growth {
   border-radius: 1.25rem;
   padding: 1rem;
-  background: linear-gradient(180deg, #0e131c 0%, #0b0f17 100%);
+  background: #0b0f17;
   border: 1px solid rgb(255 255 255 / 0.08);
 }
 /* Movimento: só em ponteiro fino; nunca com reduzir movimento */
@@ -2202,8 +2195,8 @@ body.painel-ativo {
   --panel-environment-mid: 156 55% 13%;
   --panel-environment-glow: 156 62% 24%;
   --panel-rain-color: hsl(var(--panel-positive) / .65);
-  --panel-environment-fill: linear-gradient(125deg, hsl(var(--panel-environment-deep)), hsl(var(--panel-environment-mid)) 48%, hsl(var(--panel-environment-deep)) 100%);
-  --panel-environment-mist: linear-gradient(118deg, transparent 5%, hsl(var(--panel-environment-glow) / .5) 32%, transparent 55%, hsl(var(--panel-brand) / .14) 76%, transparent 95%);
+  --panel-environment-fill: hsl(var(--panel-canvas));
+  --panel-environment-mist: none;
   --panel-fill: linear-gradient(145deg, hsl(var(--panel-brand) / .12), hsl(var(--panel-white) / .035) 44%, hsl(var(--panel-environment-glow) / .1)), hsl(var(--panel-environment-deep) / .18);
   --panel-fill-hover: var(--panel-fill);
   --panel-stroke: hsl(var(--panel-white) / .08);
@@ -2436,8 +2429,8 @@ html body.painel-ativo {
   --panel-active-fill: hsl(var(--panel-white) / .07);
   --panel-active-edge: hsl(var(--panel-white) / .08);
   --panel-tooltip: hsl(var(--panel-raised) / .98);
-  --panel-environment-fill: linear-gradient(125deg, hsl(var(--panel-black)) 8%, hsl(var(--panel-action) / .12) 45%, hsl(var(--panel-black)) 85%);
-  --panel-environment-mist: linear-gradient(118deg, transparent 20%, hsl(var(--panel-brand) / .1) 38%, transparent 58%);
+  --panel-environment-fill: hsl(var(--panel-canvas));
+  --panel-environment-mist: none;
   --panel-rain-color: hsl(var(--panel-positive) / .25);
   background: hsl(var(--panel-canvas));
 }
