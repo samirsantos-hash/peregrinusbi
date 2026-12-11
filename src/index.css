@@ -4108,3 +4108,24 @@ html.dark body.painel-ativo .peregrinus-panel {
   background-color: hsl(var(--panel-canvas)) !important;
   background-image: none !important;
 }
+
+/* ── Menos vidro (skill efeito-vidro) ─────────────────────────────
+   Vidro só na superfície de fora (seções, cabeçalho, menus, janelas).
+   Cartões, células e selos dentro de outra superfície ficam sem desfoque
+   nem reflexo animado: vidro sobre vidro embaça e custa repintura. */
+.peregrinus-panel :is(.ds-kpi, .glass-card, .ds-glass-surface, .cartao-branco, div[class*="rounded"][class*="bg-card"])
+  :is(.ds-kpi, .glass-card, .ds-glass-surface, .cartao-branco, div[class*="rounded"][class*="bg-card"], [class*="backdrop-blur"]),
+.peregrinus-panel :is(td, th, tr, thead, tbody),
+.peregrinus-panel :is(.badge, [class*="rounded-full"])[class*="backdrop-blur"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.peregrinus-panel :is(.ds-kpi, .glass-card, .ds-glass-surface, .cartao-branco, div[class*="rounded"][class*="bg-card"])
+  :is(.ds-kpi, .glass-card, .ds-glass-surface, div[class*="rounded"][class*="bg-card"])::after {
+  animation: none !important;
+  background-image: none !important;
+}
+.peregrinus-panel :is(.ds-kpi, .glass-card, .ds-glass-surface, div[class*="rounded"][class*="bg-card"])
+  :is(.ds-kpi, .glass-card, .ds-glass-surface, div[class*="rounded"][class*="bg-card"]) {
+  box-shadow: inset 0 1px 0 hsl(0 0% 100% / .04) !important;
+}
