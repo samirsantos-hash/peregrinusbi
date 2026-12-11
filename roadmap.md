@@ -1,5 +1,10 @@
 # Roadmap
 
+## Extração e modelo de design — 11/12
+- [x] Extrair o catálogo enviado com Extract DS, conferir caminhos e identificar os padrões úteis sem executar a referência.
+- [x] Comparar organização, legibilidade e espaços com o Resumo existente e apresentar proposta sem alterar o painel ou publicar.
+- [ ] Piloto visual somente no Resumo: aguarda aprovação do modelo; extensão às outras seções depende de nova avaliação.
+
 ## McKinsey complementar — 05/12
 - [x] Reconhecer a matriz existente e as ações reutilizáveis, sem alterar a tela nem criar outro acesso.
 - [x] Preparar cálculo puro de receita realizada por anúncio em centavos, sem duplicar entre ações; distinguir ausência de zero e exigir a mesma loja, período e cobertura completa.
