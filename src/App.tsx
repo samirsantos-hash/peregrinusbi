@@ -32,6 +32,7 @@ import AvisosGlobais from '@/components/AvisosGlobais';
 import { registrarAviso } from '@/lib/avisosDesenvolvedor';
 
 const Index = lazy(() => import("./pages/Index"));
+const Painel2027 = lazy(() => import("./pages/Painel2027"));
 const Auth = lazy(() => import("./pages/Auth"));
 const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
 const Admin = lazy(() => import("./pages/Admin"));
@@ -132,6 +133,7 @@ const AppRoutes = () => {
       <Route path="/change-password" element={user ? <ChangePassword /> : <Navigate to="/auth" replace />} />
       {/* Entrada única: "/" abre o painel direto, no consolidado da carteira do usuário. */}
       <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
+      <Route path="/painel-2027" element={<ProtectedRoute><Painel2027 /></ProtectedRoute>} />
       <Route path="/admin" element={<ProtectedRoute adminOnly><Admin /></ProtectedRoute>} />
       <Route path="/cpp" element={<ProtectedRoute><CppDashboard /></ProtectedRoute>} />
       <Route path="/gestao-carteira" element={<ProtectedRoute><GestaoCarteira /></ProtectedRoute>} />
