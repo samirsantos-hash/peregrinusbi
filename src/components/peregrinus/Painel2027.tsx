@@ -1,80 +1,86 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { abas, ads, kpis, topAnuncios } from "./data";
+import Filtros from "./Filtros";
+import GraficoProjetado from "./GraficoProjetado";
 import "./painel2027.css";
-import { abas, kpis, ads, lojas, faturamentoMensal, projetadoMensal, topAnuncios } from "./data";
 
-function Grafico() {
-  const W = 1480, H = 260, pad = 32, max = 150;
-  const x = (i: number) => pad + (i * (W - pad * 2)) / 11;
-  const y = (v: number) => H - pad - (v / max) * (H - pad * 2);
-  const real = faturamentoMensal.map(([, v], i) => `${x(i)},${y(v)}`).join(" ");
-  const proj = projetadoMensal.map((v, i) => `${x(i)},${y(v)}`).join(" ");
-  const varPct = faturamentoMensal.map(([, v], i) => (v / projetadoMensal[i] - 1) * 100);
-  const yv = (p: number) => H - pad - ((p + 15) / 30) * (H - pad * 2);
-  const curva = varPct.map((p, i) => `${x(i)},${yv(p)}`).join(" ");
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Realizado x projetado">
-      <polyline points={proj} fill="none" stroke="#A9B4C6" strokeWidth={2} strokeDasharray="6 6" />
-      <polyline points={real} fill="none" stroke="#0E7F51" strokeWidth={3} />
-      <polyline points={curva} fill="none" stroke="#1B2433" strokeWidth={1.5} opacity={0.5} />
-      {faturamentoMensal.map(([m, v], i) => (
-        <g key={m}>
-          <circle cx={x(i)} cy={y(v)} r={4} fill="#0E7F51" />
-          <text x={x(i)} y={H - 8} textAnchor="middle" fontSize={12} fill="#5F6E84">{m}</text>
-        </g>
-      ))}
-    </svg>
-  );
-}
+const LARGURA = 1600;
 
 export default function Painel2027() {
-  const [aba, setAba] = useState(abas[0]);
-  const [busca, setBusca] = useState("");
-  const [periodo, setPeriodo] = useState("");
-  const loja = lojas.find((l) => busca && (l.nickname.toLowerCase().includes(busca.toLowerCase()) || l.custId.includes(busca)));
+  const [zoom, setZoom] = useState(1);
+
+  // Mantém as proporções do layout de 1600px em telas menores
+  useEffect(() => {
+    const ajustar = () => setZoom(Math.min(1, document.documentElement.clientWidth / LARGURA));
+    ajustar();
+    window.addEventListener("resize", ajustar);
+    return () => window.removeEventListener("resize", ajustar);
+  }, []);
+
   return (
-    <div className="p27">
-      <div className="p27-frame">
-        <header className="p27-top">
-          <div className="p27-logo">Peregrinus <span>2027</span></div>
-          <nav className="p27-menu">
-            {abas.map((a) => <button key={a} className={a === aba ? "on" : ""} onClick={() => setAba(a)}>{a}</button>)}
-          </nav>
-          <button className="p27-btn">Exportar relatório</button>
-        </header>
-        <section className="p27-hero">
-          <div className="p27-card">
-            <div className="p27-filtros">
-              <input list="p27-lojas" placeholder="Buscar loja por nickname ou Cust ID" value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar loja" />
-              <datalist id="p27-lojas">{lojas.map((l) => <option key={l.custId} value={l.nickname}>{l.custId}</option>)}</datalist>
-              <input type="month" value={periodo} onChange={(e) => setPeriodo(e.target.value)} aria-label="Período" />
-              {loja && <span style={{ alignSelf: "center", fontSize: 12, color: "#5F6E84" }}>{loja.nickname} · {loja.custId}</span>}
-            </div>
-            <div className="p27-kpis">
-              {kpis.map((k) => (
-                <div className="p27-kpi" key={k.label}>
-                  <small>{k.label}</small><b>{k.valor}</b>
-                  <span className={k.alta ? "p27-up" : "p27-dn"}>{k.delta}</span>
-                </div>
+    <div className="pg-fundo">
+      <div className="pg" style={{ zoom }}>
+        <div className="pg-frame">
+          <header>
+            <div className="pg-brand">peregrinus</div>
+            <nav>
+              {abas.map((a, i) => (
+                <span key={a} className={i === 0 ? "on" : ""}>{a}</span>
               ))}
+            </nav>
+            <div className="pg-btn">Exportar relatório →</div>
+          </header>
+
+          <section className="pg-hero">
+            <div className="pg-esq">
+              <Filtros />
+              <div className="pg-kpis">
+                {kpis.map((k) => (
+                  <div className="pg-kpi" key={k.label}>
+                    <label>{k.label}</label>
+                    <strong>{k.valor}</strong>
+                    <em className={k.alta ? "up" : "down"}>{k.delta}</em>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-          <aside className="p27-ads">
-            <small>Product Ads · ACOS</small>
-            <div className="big">{ads.acos}</div>
-            <ul>{ads.linhas.map(([l, v]) => <li key={l}><span>{l}</span><b>{v}</b></li>)}</ul>
-          </aside>
-        </section>
-        <section className="p27-card"><h3>Realizado x projetado (R$ mil)</h3><Grafico /></section>
-        <section className="p27-card">
-          <h3>Top anúncios</h3>
-          <table>
-            <thead><tr><th>Produto</th><th>Receita</th><th>Unid.</th><th>Conv.</th><th>Status</th></tr></thead>
-            <tbody>{topAnuncios.map((t) => (
-              <tr key={t.produto}><td>{t.produto}</td><td>{t.receita}</td><td>{t.unid}</td><td>{t.conv}</td><td><span className={`p27-tag ${t.tom}`}>{t.status}</span></td></tr>
-            ))}</tbody>
-          </table>
-        </section>
-        <footer className="p27-foot">Peregrinus · Painel 2027 · dados fictícios de demonstração</footer>
+
+            <div className="pg-ads">
+              <label>Product Ads · 2027</label>
+              <strong>ACOS {ads.acos}</strong>
+              <em>Receita atribuída sobre o investimento</em>
+              <div className="pg-glass">
+                {ads.linhas.map(([nome, valor]) => (
+                  <div className="pg-line" key={nome}><span>{nome}</span><b>{valor}</b></div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="pg-grid">
+            <GraficoProjetado />
+
+            <div className="pg-card">
+              <h2>Top anúncios</h2>
+              <span className="pg-cap">Acumulado no ano</span>
+              <table>
+                <thead>
+                  <tr><th>Produto</th><th>Receita</th><th>Unid.</th><th>Conv.</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  {topAnuncios.map((r) => (
+                    <tr key={r.produto}>
+                      <td>{r.produto}</td><td>{r.receita}</td><td>{r.unid}</td><td>{r.conv}</td>
+                      <td><span className={`pg-tag ${r.tom}`}>{r.status}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <footer><span>Simulação com dados fictícios</span><span>Ecom by Peregrinus</span></footer>
+        </div>
       </div>
     </div>
   );

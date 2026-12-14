@@ -36,5 +36,5 @@ export const topAnuncios = [
   { produto: "Pastilha de freio cerâmica", receita: "R$ 142.900", unid: "1.020", conv: "4,8%", tom: "ok", status: "Saudável" },
   { produto: "Farol full LED", receita: "R$ 118.700", unid: "204", conv: "2,9%", tom: "wn", status: "Atenção" },
   { produto: "Jogo de tapetes premium", receita: "R$ 96.400", unid: "438", conv: "3,7%", tom: "ok", status: "Saudável" },
-  { produto: "Bateria 60Ah", receita: "R$ 74.200", unid: "141", conv: "2,1%", tom: "cr", status: "Crítico" },
+  { produto: "Bateria 60 Ah", receita: "R$ 71.200", unid: "142", conv: "1,8%", tom: "cr", status: "Estoque crítico" },
 ];
