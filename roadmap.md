@@ -10,7 +10,8 @@
 - [x] Partes 6 e 8 puladas por orientação de Samir; substituir p27.css integralmente pela parte 9 sem outras ligações.
 - [x] Aplicar as três substituições exatas da parte 10: TopoNav no cabeçalho e retorno Carteira junto às ações, sem alterações de dados ou permissões.
 - [x] Copiar integralmente a parte 11: substituir vistas.ts e criar Funil3D.tsx e FunisVendas.tsx, sem ativação adicional.
-- [ ] Aguardar os códigos das partes 12 a 16 para concluir a entrega sequencial e conferir a compilação completa.
+- [x] Criar usePainelPublicidade.ts e AdsSecao.tsx exatamente pela parte 12, sem novas ligações no painel.
+- [ ] Aguardar os códigos das partes 13 a 16 para concluir a entrega sequencial e conferir a compilação completa.
 - [ ] Conferir o novo topo e as quatro camadas em sessão autenticada quando as próximas ligações forem fornecidas; k6 indisponível no ambiente atual.
 
 ## Extração e modelo de design — 11/12
