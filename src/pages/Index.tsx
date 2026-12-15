@@ -661,12 +661,14 @@ const Index = () => {
                       return paginaDe("efficiency") !== "analise" ? completo : <VisaoGeral
                         sellerId={selectedSeller || undefined}
                         kpis={allKpisMonthly}
+                        kpisPeriodo={displayKpis}
+                        lojasFlex={sellers}
+                        granularidade={granularity}
                         ate={filtroPainel.fim}
                         estoque={eligibilityItems}
                         qualidade={listingsQuality}
                         lojas={carteira?.lojas}
                         onLoja={handleSellerChange}
-                        abrir={setActiveTab}
                         completo={completo}
                       />;
                     })()}

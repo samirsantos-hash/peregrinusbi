@@ -12,7 +12,8 @@
 - [x] Copiar integralmente a parte 11: substituir vistas.ts e criar Funil3D.tsx e FunisVendas.tsx, sem ativação adicional.
 - [x] Criar usePainelPublicidade.ts e AdsSecao.tsx exatamente pela parte 12, sem novas ligações no painel.
 - [x] Criar Secao.tsx integralmente pela parte 13, sem importá-lo no painel.
-- [ ] Aguardar os códigos das partes 14 a 16 para concluir a entrega sequencial e conferir a compilação completa.
+- [x] Substituir TopoNav.tsx e VisaoGeral.tsx integralmente pela parte 14 e excluir Detalhe.tsx.
+- [ ] Aguardar os códigos das partes 15 e 16 para concluir a entrega sequencial e conferir a compilação completa.
 - [ ] Conferir o novo topo e as quatro camadas em sessão autenticada quando as próximas ligações forem fornecidas; k6 indisponível no ambiente atual.
 
 ## Extração e modelo de design — 11/12
