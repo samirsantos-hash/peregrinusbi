@@ -14,8 +14,8 @@
 - [x] Criar Secao.tsx integralmente pela parte 13, sem importá-lo no painel.
 - [x] Substituir TopoNav.tsx e VisaoGeral.tsx integralmente pela parte 14 e excluir Detalhe.tsx.
 - [x] Aplicar as cinco trocas exatas no Index e a troca em sellerLink da parte 15, alinhando os dois trechos do ajuste anterior ao código fornecido.
-- [ ] Aguardar o código da parte 16 para concluir a entrega sequencial e conferir a compilação completa.
-- [ ] Conferir o novo topo e as quatro camadas em sessão autenticada quando as próximas ligações forem fornecidas; k6 indisponível no ambiente atual.
+- [x] Aplicar as três substituições exatas da parte 16 nos estilos do menu, subseções, funil e link da loja.
+- [ ] Conferir a entrega final em sessão autenticada; depende de uma sessão autorizada disponível. k6 indisponível no ambiente atual.
 
 ## Extração e modelo de design — 11/12
 - [x] Extrair o catálogo enviado com Extract DS, conferir caminhos e identificar os padrões úteis sem executar a referência.
