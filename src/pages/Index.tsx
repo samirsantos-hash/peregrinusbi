@@ -496,7 +496,26 @@ const Index = () => {
               )}
             </div>
           </div>
+            {!didatico && (
+              <TopoNav
+                consultantAccess={souConsultor}
+                redeAccess={isAdmin || isGerente || isGestorLoja || temRedePiloto}
+                custId={sellerCustIdMap[selectedSeller]}
+                contaId={contasMl.data?.find(c => String(c.ml_user_id) === sellerCustIdMap[selectedSeller])?.id}
+                ativa={activeTab}
+                subativa={pagina}
+                onSubChange={selecionarSubanalise}
+                onChange={setActiveTab}
+                alertas={alertasAtivos}
+              />
+            )}
           <div className="flex flex-1 items-center gap-1.5 sm:gap-2 flex-wrap justify-end">
+            {selectedSeller && (
+              <Button variant="ghost" size="sm" type="button" onClick={() => handleSellerChange("")} className="gap-2 px-2 sm:px-3">
+                <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+                <span className="hidden sm:inline">Carteira</span>
+              </Button>
+            )}
             {(isAdmin || isGerente) &&
               <Button variant="outline" size="sm" onClick={() => navigate("/admin")} className="gap-2 px-2 sm:px-3">
                 <Settings className="w-4 h-4" />
@@ -535,11 +554,6 @@ const Index = () => {
 
         {!isLoading && sellers.length > 0 &&
           <>
-            {selectedSeller && (
-              <div className="flex justify-end px-4 pt-2">
-                <Button variant="link" type="button" onClick={() => handleSellerChange("")} className="h-auto py-1 text-sm"><ArrowLeft aria-hidden="true" className="h-4 w-4" />Voltar ao resumo da carteira</Button>
-              </div>
-            )}
             <DashboardHeader
               sellers={sellers}
               selectedSeller={selectedSeller}
@@ -554,19 +568,6 @@ const Index = () => {
               onPeriodChange={handlePeriodChange}
               dailyDisponivel={!isConsolidado && hasRealData}
             />
-            {!didatico && (
-              <TopoNav
-                consultantAccess={souConsultor}
-                redeAccess={isAdmin || isGerente || isGestorLoja || temRedePiloto}
-                custId={sellerCustIdMap[selectedSeller]}
-                contaId={contasMl.data?.find(c => String(c.ml_user_id) === sellerCustIdMap[selectedSeller])?.id}
-                ativa={activeTab}
-                subativa={pagina}
-                onSubChange={selecionarSubanalise}
-                onChange={setActiveTab}
-                alertas={alertasAtivos}
-              />
-            )}
             {didatico ? <div className="flex items-start gap-0 lg:gap-4 isolate">
               <div className="panel-content relative z-0 flex-1 min-w-0 space-y-4">
                 <GuardaPermissao permissao="resumo.visualizar"><MetricasNegocioDidatico pagina={paginaDidatica(searchParams.get('subaba'))} custId={sellerCustIdMap[selectedSeller]} mensal={allKpisMonthly} inicio={dateRange?.from ? formatDateString(dateRange.from) : undefined} fim={dateRange?.to ? formatDateString(dateRange.to) : undefined} /></GuardaPermissao>

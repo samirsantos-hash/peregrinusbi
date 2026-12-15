@@ -8,6 +8,7 @@
 - [x] Confirmar cópias integrais das partes 4 e 5, ligações exatas restauradas e compilação sem erros.
 - [x] Parte 6 pulada por orientação de Samir; criar vistas e substituir Detalhe exatamente pela parte 7, mantendo Vendas na ligação existente para compatibilidade.
 - [x] Partes 6 e 8 puladas por orientação de Samir; substituir p27.css integralmente pela parte 9 sem outras ligações.
+- [x] Aplicar as três substituições exatas da parte 10: TopoNav no cabeçalho e retorno Carteira junto às ações, sem alterações de dados ou permissões.
 - [ ] Conferir o novo topo e as quatro camadas em sessão autenticada quando as próximas ligações forem fornecidas; k6 indisponível no ambiente atual.
 
 ## Extração e modelo de design — 11/12
