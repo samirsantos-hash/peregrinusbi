@@ -1,5 +1,6 @@
 import TopoNav from "@/p27/TopoNav";
 import VisaoGeral from "@/p27/VisaoGeral";
+import { abrirSellerNoMeli, linkLoja } from "@/lib/sellerLink";
 import AguiaLogo from "@/components/aura/AguiaLogo";
 import { RESUMO_CATALOGO_OEMSZ } from "@/config/visualTeste";
 import MarcaEcom from "@/components/MarcaEcom";
@@ -7,7 +8,7 @@ import { useState, useMemo, useEffect, useCallback, useRef, lazy, Suspense, star
 import { motion, AnimatePresence } from "framer-motion";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, LayoutDashboard, DollarSign, Swords, Truck, Loader2, Settings, LogOut, Shield, HeartPulse, Gift, Video, KeyRound, TrendingUp, Sun, Moon, Store, Menu, MessageCircleQuestion, Search, Megaphone } from "lucide-react";
+import { ArrowLeft, ExternalLink, LayoutDashboard, DollarSign, Swords, Truck, Loader2, Settings, LogOut, Shield, HeartPulse, Gift, Video, KeyRound, TrendingUp, Sun, Moon, Store, Menu, MessageCircleQuestion, Search, Megaphone } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import NewBadge from "@/components/ui/NewBadge";
 import {
@@ -516,6 +517,11 @@ const Index = () => {
                 <span className="hidden sm:inline">Carteira</span>
               </Button>
             )}
+              {sellerCustIdMap[selectedSeller] && (
+                <a className="p27-loja-oficial" href={linkLoja(sellers.find(s => s.id === selectedSeller)?.nickname, sellerCustIdMap[selectedSeller])} target="_blank" rel="noopener noreferrer" aria-label="Abrir loja oficial no Mercado Livre" onClick={(e) => { e.preventDefault(); void abrirSellerNoMeli(Number(sellerCustIdMap[selectedSeller]), sellers.find(s => s.id === selectedSeller)?.nickname); }}>
+                  <span className="hidden sm:inline">Abrir loja oficial</span><ExternalLink aria-hidden="true" className="h-4 w-4" />
+                </a>
+              )}
             {(isAdmin || isGerente) &&
               <Button variant="outline" size="sm" onClick={() => navigate("/admin")} className="gap-2 px-2 sm:px-3">
                 <Settings className="w-4 h-4" />
@@ -660,11 +666,14 @@ const Index = () => {
                       );
                       return paginaDe("efficiency") !== "analise" ? completo : <VisaoGeral
                         sellerId={selectedSeller || undefined}
+                        custId={sellerCustIdMap[selectedSeller]}
+                        loja={sellers.find(s => s.id === selectedSeller)}
+                        lojasFlex={hasRealData ? sellers : []}
                         kpis={allKpisMonthly}
                         kpisPeriodo={displayKpis}
-                        lojasFlex={sellers}
                         granularidade={granularity}
                         ate={filtroPainel.fim}
+                        periodo={filtroPainel.inicio && filtroPainel.fim ? { inicio: filtroPainel.inicio, fim: filtroPainel.fim } : undefined}
                         estoque={eligibilityItems}
                         qualidade={listingsQuality}
                         lojas={carteira?.lojas}

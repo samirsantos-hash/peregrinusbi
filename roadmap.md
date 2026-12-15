@@ -13,7 +13,8 @@
 - [x] Criar usePainelPublicidade.ts e AdsSecao.tsx exatamente pela parte 12, sem novas ligações no painel.
 - [x] Criar Secao.tsx integralmente pela parte 13, sem importá-lo no painel.
 - [x] Substituir TopoNav.tsx e VisaoGeral.tsx integralmente pela parte 14 e excluir Detalhe.tsx.
-- [ ] Aguardar os códigos das partes 15 e 16 para concluir a entrega sequencial e conferir a compilação completa.
+- [x] Aplicar as cinco trocas exatas no Index e a troca em sellerLink da parte 15, alinhando os dois trechos do ajuste anterior ao código fornecido.
+- [ ] Aguardar o código da parte 16 para concluir a entrega sequencial e conferir a compilação completa.
 - [ ] Conferir o novo topo e as quatro camadas em sessão autenticada quando as próximas ligações forem fornecidas; k6 indisponível no ambiente atual.
 
 ## Extração e modelo de design — 11/12

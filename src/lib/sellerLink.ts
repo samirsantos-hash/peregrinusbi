@@ -1,5 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
 
+export const linkLoja = (nickname?: string, custId?: string | number) =>
+  nickname ? `https://www.mercadolivre.com.br/perfil/${encodeURIComponent(nickname)}` : `https://lista.mercadolivre.com.br/_CustId_${custId}`;
+
 export async function abrirSellerNoMeli(custId: number, nickname?: string) {
   // Try to find seller_url from sellers_pm
   const { data } = await (supabase as any)
