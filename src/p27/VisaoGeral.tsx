@@ -42,7 +42,7 @@ export default function VisaoGeral({ sellerId, kpis, ate, estoque, qualidade, lo
         <Acoes key={sellerId ?? "carteira"} sellerId={sellerId} estoque={estoque} qualidade={qualidade} lojas={lojas} onLoja={onLoja} />
       </Camada>
       <Camada n={4} nome="Detalhe" pergunta="Onde exatamente?">
-        <Detalhe key={sellerId ?? "carteira"} sellerId={sellerId} kpis={kpis} ate={ate} estoque={estoque} abrir={abrir} completo={completo} />
+        <Detalhe vista="vendas" key={sellerId ?? "carteira"} sellerId={sellerId} kpis={kpis} ate={ate} estoque={estoque} abrir={abrir} completo={completo} />
       </Camada>
     </div>
   );

@@ -2,12 +2,13 @@ import { useState, type ReactNode } from "react";
 import { brl, num, pct, pctFracao, vezes } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { EligibilityItem } from "@/hooks/useEligibility";
 import { nomeMes, porMes } from "./dados";
 import { cobertura, codigoMlb, linkMlb } from "./anuncios";
+import { VISTAS, type Vista } from "./vistas";
 
 type Props = {
+  vista: Vista;
   sellerId?: string;
   kpis: any[];
   ate?: string;
@@ -16,8 +17,8 @@ type Props = {
   completo: ReactNode;
 };
 
-/** Camada 4: tabelas completas, filtro e histórico. */
-export default function Detalhe({ sellerId, kpis, ate, estoque, abrir, completo }: Props) {
+/** Camada 4: tabela completa do assunto escolhido no topo. */
+export default function Detalhe({ vista, sellerId, kpis, ate, estoque, abrir, completo }: Props) {
   const [busca, setBusca] = useState("");
   const [historico, setHistorico] = useState(false);
   const dentro = kpis.filter((k) => !ate || String(k.date).slice(0, 7) <= ate.slice(0, 7));
@@ -33,15 +34,8 @@ export default function Detalhe({ sellerId, kpis, ate, estoque, abrir, completo 
 
   return (
     <div className="p27-cartao">
-      <Tabs defaultValue="vendas">
-        <TabsList className="p27-abas-detalhe">
-          <TabsTrigger value="vendas">Vendas</TabsTrigger>
-          <TabsTrigger value="ads">Ads</TabsTrigger>
-          <TabsTrigger value="estoque">Estoque</TabsTrigger>
-          <TabsTrigger value="reputacao">Reputação</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="vendas">
+      <h2>{VISTAS.find((v) => v.id === vista)!.nome}</h2>
+        {vista === "vendas" && (<>
           <div className="p27-rolagem">
             <table className="p27-tabela">
               <thead><tr><th>Mês</th><th>Faturamento</th><th>Unidades</th><th>Visitas</th><th>Conversão</th><th>Ticket médio</th></tr></thead>
@@ -63,9 +57,9 @@ export default function Detalhe({ sellerId, kpis, ate, estoque, abrir, completo 
             {historico ? "Fechar histórico completo" : "Abrir histórico e diagnóstico completo"}
           </Button>
           {historico && <div className="mt-4 space-y-5">{completo}</div>}
-        </TabsContent>
+        </>)}
 
-        <TabsContent value="ads">
+        {vista === "ads" && (<>
           <div className="p27-rolagem">
             <table className="p27-tabela">
               <thead><tr><th>Mês</th><th>Investimento</th><th>Receita Ads</th><th>ROAS</th><th>ACOS</th><th>TACOS</th></tr></thead>
@@ -84,9 +78,9 @@ export default function Detalhe({ sellerId, kpis, ate, estoque, abrir, completo 
             </table>
           </div>
           {link("publicidade", "Abrir análise de publicidade")}
-        </TabsContent>
+        </>)}
 
-        <TabsContent value="estoque">
+        {vista === "estoque" && (<>
           {!sellerId ? (
             <p className="p27-aviso">Selecione uma loja para ver o estoque por anúncio.</p>
           ) : (
@@ -111,9 +105,9 @@ export default function Detalhe({ sellerId, kpis, ate, estoque, abrir, completo 
             </>
           )}
           {link("logistics", "Abrir análise de logística")}
-        </TabsContent>
+        </>)}
 
-        <TabsContent value="reputacao">
+        {vista === "reputacao" && (<>
           <div className="p27-rolagem">
             <table className="p27-tabela">
               <thead><tr><th>Mês</th>{sellerId && <th>Nível</th>}<th>Reclamações</th><th>Atrasos</th><th>Cancelamentos</th></tr></thead>
@@ -131,8 +125,7 @@ export default function Detalhe({ sellerId, kpis, ate, estoque, abrir, completo 
             </table>
           </div>
           {link("reputation", "Abrir análise de reputação")}
-        </TabsContent>
-      </Tabs>
+        </>)}
     </div>
   );
 }
