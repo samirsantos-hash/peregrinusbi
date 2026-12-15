@@ -36,13 +36,20 @@ export function permissaoAcao(acao: string, dados: Record<string, unknown>): str
   }
   return null;
 }
-/** Store scope for imports: routine secret or master sees all; others only their allowed cust_ids. */
+/** Store scope for imports: routine secret, master or the automatic-store group sees all (new cust_ids included); others only their allowed cust_ids. */
 export async function escopoImportacao(req: Request): Promise<(cust: string) => boolean> {
   if (segredoRotina(req)) return () => true;
   const auth = req.headers.get('Authorization') ?? '';
   const cliente = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_ANON_KEY'), { global: { headers: { Authorization: auth } } });
   const { data: master } = await cliente.rpc('is_super_admin');
   if (master === true) return () => true;
+  // Quem recebe lojas novas automaticamente precisa poder criá-las: uma loja nova nunca está na lista de liberadas.
+  const { data: quem } = await cliente.auth.getUser();
+  if (quem?.user) {
+    const servidor = createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_SERVICE_ROLE_KEY'));
+    const { data: grupo } = await servidor.from('lojas_acesso_automatico').select('user_id').eq('user_id', quem.user.id).maybeSingle();
+    if (grupo) return () => true;
+  }
   const { data } = await cliente.rpc('get_allowed_cust_ids');
   const permitidos = new Set(((data as string[] | null) ?? []).map((c) => String(c).trim()));
   return (cust: string) => permitidos.has(String(cust).trim().replace(/[.,]0$/, ''));

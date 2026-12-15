@@ -34,3 +34,5 @@
 - `ml-promotions-item` grava cada leitura em `ml_promocoes_item_cache` (só servidor); telas de leitura enviam `aceita_cache: true` (até 3 h), ações e "Atualizar" leem ao vivo.
 
 - Imports filter rows with `escopoImportacao` (_shared/permissoes.ts): master/routine all stores, others only `allowed_cust_ids`, so importers never overwrite other stores.
+
+- Import scope (`escopoImportacao`): routine secret, master and members of `lojas_acesso_automatico` write every store in the file; others only their released stores, because a brand-new store is never in anyone's released list.
