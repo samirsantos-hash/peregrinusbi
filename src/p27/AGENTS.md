@@ -7,3 +7,4 @@
 - Part 10 positions the existing TopoNav in the header and the Carteira return among header actions; preserve its supplied props and conditions to keep access semantics unchanged.
 - Parts 11–16 are a sequential source delivery; keep new files verbatim and avoid speculative integration changes before the supplied replacements arrive.
 - Part 12 publicity modules remain staged until the supplied integration arrives; preserve their source and do not modify existing queries, permissions or realtime configuration.
+- Part 13 Secao remains staged until the supplied integration arrives; keep its complete subsection source verbatim to preserve the sequential delivery contract.
