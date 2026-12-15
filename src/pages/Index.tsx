@@ -1,5 +1,4 @@
 import TopoNav from "@/p27/TopoNav";
-import VisaoGeral from "@/p27/VisaoGeral";
 import AguiaLogo from "@/components/aura/AguiaLogo";
 import { RESUMO_CATALOGO_OEMSZ } from "@/config/visualTeste";
 import MarcaEcom from "@/components/MarcaEcom";
@@ -657,17 +656,7 @@ const Index = () => {
                       </>
                     } /></div>
                       );
-                      return paginaDe("efficiency") !== "analise" ? completo : <VisaoGeral
-                        sellerId={selectedSeller || undefined}
-                        kpis={allKpisMonthly}
-                        ate={filtroPainel.fim}
-                        estoque={eligibilityItems}
-                        qualidade={listingsQuality}
-                        lojas={carteira?.lojas}
-                        onLoja={handleSellerChange}
-                        abrir={setActiveTab}
-                        completo={completo}
-                      />;
+                      return completo;
                     })()}
                   </TabsContent>
                   <TabsContent value="pock" forceMount={visitadas.has("pock") || undefined} className="mt-0 space-y-5 data-[state=inactive]:hidden">

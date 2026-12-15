@@ -1,4 +1,4 @@
 # Painel 2027 staged source
 
-- Keep Parts 1–3 source verbatim, including the exact integration replacements, to preserve the user's staged delivery contract.
-- Do not create a replacement for VisaoGeral.tsx: the user will supply it in Part 5 and explicitly accepts the temporary unresolved import, so no invented view or data may fill the gap.
+- Keep supplied Parts 1–3 files verbatim; defer only the missing VisaoGeral import and rendering until Part 5 supplies the file, because unresolved imports block the preview.
+- Never invent VisaoGeral.tsx or sample data; retain the existing complete summary while its integration waits for the supplied source.
