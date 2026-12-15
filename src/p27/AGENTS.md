@@ -5,3 +5,4 @@
 - Never invent sample data or substitute supplied views, to preserve real inputs and the user's exact source.
 - Part 9 is the authoritative complete p27.css source; do not merge earlier stylesheet variants into it, to preserve the exact replacement requested.
 - Part 10 positions the existing TopoNav in the header and the Carteira return among header actions; preserve its supplied props and conditions to keep access semantics unchanged.
+- Parts 11–16 are a sequential source delivery; keep new files verbatim and avoid speculative integration changes before the supplied replacements arrive.
