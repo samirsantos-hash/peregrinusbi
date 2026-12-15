@@ -114,9 +114,8 @@ const FS = `
           
           float coreGlow = smoothstep(0.015, 0.0, distToLine);
           lineColor += vec3(0.85, 1.0, 0.92) * coreGlow * 0.5 * (1.0 - u_light);
-          // Modo claro: fios verdes da marca com parte em amarelo.
+          // Modo claro: somente fios verdes da marca.
           vec3 claro = mix(vec3(0.05, 0.50, 0.32), vec3(0.08, 0.66, 0.42), random(seed + 1.0));
-          claro = mix(claro, vec3(1.0, 0.85, 0.0), step(0.72, random(seed + 3.0)));
           lineColor = mix(lineColor, claro, u_light);
           
           color += lineColor * intensity * edgeFade * lengthFade * localIntro;
@@ -125,9 +124,8 @@ const FS = `
       if (u_light > 0.5) {
           vec3 linhas = max(color - vec3(0.055, 0.075, 0.114), vec3(0.0));
           float a = clamp(max(linhas.r, max(linhas.g, linhas.b)), 0.0, 1.0);
-          vec3 bruto = linhas / max(a, 0.001);
-          // Só verde da marca ou amarelo, sem misturar em verde-limão.
-          vec3 tom = mix(vec3(0.055, 0.50, 0.32), vec3(0.92, 0.76, 0.0), smoothstep(0.45, 0.85, bruto.r / max(bruto.g, 0.001)));
+          // Somente verde da marca sobre fundo branco no modo claro.
+          vec3 tom = mix(vec3(0.055, 0.50, 0.32), vec3(0.08, 0.66, 0.42), smoothstep(0.0, 0.8, a));
           // Fundo branco no modo claro.
           color = mix(vec3(1.0), tom, smoothstep(0.0, 0.8, a) * 0.85);
       }
