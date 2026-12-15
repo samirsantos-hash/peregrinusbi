@@ -7,7 +7,8 @@
 - [x] Criar os dois arquivos da parte 5 e restaurar exatamente o import e a Troca 5 da parte 3, sem outras ligações antecipadas.
 - [x] Confirmar cópias integrais das partes 4 e 5, ligações exatas restauradas e compilação sem erros.
 - [x] Parte 6 pulada por orientação de Samir; criar vistas e substituir Detalhe exatamente pela parte 7, mantendo Vendas na ligação existente para compatibilidade.
-- [ ] Aguardar partes 8 e 9 para completar o novo topo e conferir as quatro camadas em sessão autenticada; k6 indisponível no ambiente atual.
+- [x] Partes 6 e 8 puladas por orientação de Samir; substituir p27.css integralmente pela parte 9 sem outras ligações.
+- [ ] Conferir o novo topo e as quatro camadas em sessão autenticada quando as próximas ligações forem fornecidas; k6 indisponível no ambiente atual.
 
 ## Extração e modelo de design — 11/12
 - [x] Extrair o catálogo enviado com Extract DS, conferir caminhos e identificar os padrões úteis sem executar a referência.
