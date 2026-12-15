@@ -96,7 +96,7 @@ export default function VisaoGeralSecao({
     {pagina === "geral" ? <OperacaoResumo diario={diario as any} /> : <><DailyPerformanceChart kpis={diario as any} granularity="daily" /><FunilVendas kpis={diario as any} periodo={periodo} indice={5} ocultarTitulo custId={custId} /></>}
   </div>;
   return (
-    <div className="painel-noite space-y-5">
+    <div className="p27-bloco space-y-5">
       {/* Cabeçalho enxuto: o <h1> da página já é o SecaoHeader; aqui só rótulo + chips */}
       <header className="painel-noite-cabeca">
         <div className="flex min-w-0 flex-wrap items-center gap-2">

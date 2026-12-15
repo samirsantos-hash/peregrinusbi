@@ -1,5 +1,11 @@
 # Roadmap
 
+## Painel 2027 — entrega em partes, 15/12
+- [x] Criar estilos e arquivos das partes 1 e 2 sem ativação antecipada.
+- [x] Aplicar exatamente os dois arquivos e as 16 substituições da parte 3, sem publicar ou alterar dados, permissões e consultas.
+- [ ] Resolver a dependência de `src/p27/VisaoGeral.tsx` quando Samir enviar a parte 5; erro temporário autorizado, sem arquivo substituto.
+- [ ] Validar compilação e painel integrado após receber o arquivo pendente; k6 indisponível no ambiente atual.
+
 ## Extração e modelo de design — 11/12
 - [x] Extrair o catálogo enviado com Extract DS, conferir caminhos e identificar os padrões úteis sem executar a referência.
 - [x] Comparar organização, legibilidade e espaços com o Resumo existente e apresentar proposta sem alterar o painel ou publicar.

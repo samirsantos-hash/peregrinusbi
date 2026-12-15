@@ -1,4 +1,4 @@
 # Painel 2027 staged source
 
-- Keep p27.css verbatim from the user's Part 1 source and unimported until the user requests Part 3 integration, so staged styles cannot affect the current panel.
-- Keep dados.ts, Placar.tsx and GraficoProjetado.tsx verbatim from Part 2 and unused by the app until Part 3 integration, so staged calculations and reads cannot change live behaviour.
+- Keep Parts 1–3 source verbatim, including the exact integration replacements, to preserve the user's staged delivery contract.
+- Do not create a replacement for VisaoGeral.tsx: the user will supply it in Part 5 and explicitly accepts the temporary unresolved import, so no invented view or data may fill the gap.

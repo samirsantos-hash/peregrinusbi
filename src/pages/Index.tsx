@@ -1,3 +1,5 @@
+import TopoNav from "@/p27/TopoNav";
+import VisaoGeral from "@/p27/VisaoGeral";
 import AguiaLogo from "@/components/aura/AguiaLogo";
 import { RESUMO_CATALOGO_OEMSZ } from "@/config/visualTeste";
 import MarcaEcom from "@/components/MarcaEcom";
@@ -552,11 +554,24 @@ const Index = () => {
               onPeriodChange={handlePeriodChange}
               dailyDisponivel={!isConsolidado && hasRealData}
             />
+            {!didatico && (
+              <TopoNav
+                consultantAccess={souConsultor}
+                redeAccess={isAdmin || isGerente || isGestorLoja || temRedePiloto}
+                custId={sellerCustIdMap[selectedSeller]}
+                contaId={contasMl.data?.find(c => String(c.ml_user_id) === sellerCustIdMap[selectedSeller])?.id}
+                ativa={activeTab}
+                subativa={pagina}
+                onSubChange={selecionarSubanalise}
+                onChange={setActiveTab}
+                alertas={alertasAtivos}
+              />
+            )}
             {didatico ? <div className="flex items-start gap-0 lg:gap-4 isolate">
               <div className="panel-content relative z-0 flex-1 min-w-0 space-y-4">
                 <GuardaPermissao permissao="resumo.visualizar"><MetricasNegocioDidatico pagina={paginaDidatica(searchParams.get('subaba'))} custId={sellerCustIdMap[selectedSeller]} mensal={allKpisMonthly} inicio={dateRange?.from ? formatDateString(dateRange.from) : undefined} fim={dateRange?.to ? formatDateString(dateRange.to) : undefined} /></GuardaPermissao>
               </div>
-            </div> : <Tabs value={activeTab} onValueChange={setActiveTab} className={`resumo-apple-glass painel-apple-glass w-full${paletaAlquimia ? " paleta-alquimia" : ""}`}>
+            </div> : <Tabs value={activeTab} onValueChange={setActiveTab} className="p27-abas w-full">
               <div className="flex items-start gap-0 lg:gap-4 isolate">
                 <PainelSidebar
                   consultantAccess={souConsultor}
@@ -608,6 +623,8 @@ const Index = () => {
                     <NovidadesPrompt />
                     <JuniorActionBanner abaId="efficiency" dados={dadosJunior} />
                     {paginaDe("efficiency") === "geral" && selectedSeller && <PerfilReputacao seller={sellers.find(s => s.id === selectedSeller)} repLevel={[...displayKpis].sort((a,b) => b.date.localeCompare(a.date))[0]?.repLevel} />}
+                    {(() => {
+                      const completo = (
                     <div className={RESUMO_CATALOGO_OEMSZ ? "resumo-compacto resumo-catalogo-oemsz" : "resumo-compacto"}><ResumoLojaApi pagina={paginaDe("efficiency")} custId={sellerCustIdMap[selectedSeller]} historico={
                       <>
                         {isConsolidado && <CarteiraNaSecao secao="efficiency" />}
@@ -639,6 +656,19 @@ const Index = () => {
                         })()}
                       </>
                     } /></div>
+                      );
+                      return paginaDe("efficiency") !== "analise" ? completo : <VisaoGeral
+                        sellerId={selectedSeller || undefined}
+                        kpis={allKpisMonthly}
+                        ate={filtroPainel.fim}
+                        estoque={eligibilityItems}
+                        qualidade={listingsQuality}
+                        lojas={carteira?.lojas}
+                        onLoja={handleSellerChange}
+                        abrir={setActiveTab}
+                        completo={completo}
+                      />;
+                    })()}
                   </TabsContent>
                   <TabsContent value="pock" forceMount={visitadas.has("pock") || undefined} className="mt-0 space-y-5 data-[state=inactive]:hidden">
                     {paginaDe("pock") === "resumo" && <PockPanel

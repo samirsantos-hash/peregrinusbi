@@ -1,3 +1,4 @@
+import ForcaClaro from "@/p27/ForcaClaro";
 import PersistenciaCache from "@/components/PersistenciaCache";
 import SaidaEmergencia from "@/components/SaidaEmergencia";
 import { Toaster } from "@/components/ui/toaster";
@@ -9,7 +10,7 @@ import { JuniorModeProvider } from "@/hooks/useJuniorMode";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { GlassPointer } from "@/components/ds/GlassPointer";
-import { ChuvaPainel } from "@/components/chuva/ChuvaPainel";
+
 import { IndicadorCarregamento } from "@/components/chuva/IndicadorCarregamento";
 import BoasVindasLaser from "@/components/chuva/BoasVindasLaser";
 import { QueryCache, MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -94,9 +95,9 @@ function ProtectedRoute({ children, adminOnly = false }: { children: React.React
   if (mustChangePassword) return <Navigate to="/change-password" replace />;
 
   return (
-    <div className="peregrinus-panel min-w-0">
+    <div className="p27 min-w-0">
       <MarcaDocumento classe="painel-ativo" />
-      <ChuvaPainel />
+      <ForcaClaro />
       <div className="entrada-pagina">{permissao ? <GuardaPermissao permissao={permissao}>{['/anuncios', '/multilojas', '/perguntas', '/mercado', '/publicidade'].includes(pathname) ? <ArvorePaginas>{children}</ArvorePaginas> : children}</GuardaPermissao> : children}</div>
       <RodapeInstitucional />
     </div>

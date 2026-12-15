@@ -6,7 +6,7 @@ import { useSoundFeedback } from "@/hooks/useSoundFeedback";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
-import { TrendingUp, TrendingDown, Store, Check, ChevronsUpDown, Star, RefreshCw, Copy, Calendar as CalendarIcon } from "lucide-react";
+import { TrendingUp, TrendingDown, Check, ChevronsUpDown, Star, RefreshCw, Copy, Calendar as CalendarIcon } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { ptBR } from "date-fns/locale";
 import { toast } from "@/hooks/use-toast";
@@ -271,7 +271,7 @@ const DashboardHeader = ({
         {/* Left - Store selector + Date */}
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0 flex-1">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <Store className="w-4 h-4 text-neon-blue" />
+            <span className="p27-rotulo">Loja</span>
 
             <Popover open={storeOpen} onOpenChange={setStoreOpen}>
               <PopoverTrigger asChild>
@@ -389,6 +389,7 @@ const DashboardHeader = ({
 
           {/* Seleção de período por calendário */}
           <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <span className="p27-rotulo">Período</span>
             <Popover open={calOpen} onOpenChange={setCalOpen}>
               <PopoverTrigger asChild>
                 <Button

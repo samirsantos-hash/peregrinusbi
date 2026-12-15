@@ -64,7 +64,7 @@ export default function ResumoLojaApi({ custId, historico, pagina = "geral" }: {
   );
   if (q.error || q.erroConexao || !q.data) {
     return (
-      <section className="painel-noite space-y-3">
+      <section className="p27-bloco space-y-3">
         <h3 className="text-base font-semibold text-foreground">Resumo Mercado Livre</h3>
         <p className="text-sm text-muted-foreground">{q.error?.message ?? 'Não foi possível confirmar a fonte da loja.'}</p>
         <Button variant="outline" onClick={() => q.refetch()}>Tentar novamente</Button>
@@ -84,7 +84,7 @@ export default function ResumoLojaApi({ custId, historico, pagina = "geral" }: {
   const taxaCanc = a.taxaCancelamento;
 
   return (
-    <section className="painel-noite space-y-5">
+    <section className="p27-bloco space-y-5">
       {/* Cabeçalho da referência: título e período, sem cápsulas adicionais. */}
       <header className="painel-noite-cabeca">
         <div className="min-w-0 space-y-1">
