@@ -169,7 +169,11 @@ Deno.serve(async req => {
     const atual = projetarPedidos(orders, periodo.inicio, periodo.fim);
     if (modo === 'vendas7d' || modo === 'vendas30d') {
       // Paid units and revenue per listing over complete UTC days; no buyer data.
-      return json({ periodo, itens: atual.itens.map(i => ({ id: i.id, unidades: i.unidades, faturamento: Math.round(i.faturamento * 100) / 100 })), consultadoEm: new Date().toISOString() });
+      const todos = atual.itens.map(i => ({ id: i.id, unidades: i.unidades, faturamento: Math.round(i.faturamento * 100) / 100 }));
+      if (body.data.offset === undefined) return json({ periodo, itens: todos, consultadoEm: new Date().toISOString() });
+      // Optional paging for large stores: stable order by listing id, 300 per page, total always reported.
+      const ordenados = todos.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+      return json({ periodo, itens: ordenados.slice(body.data.offset, body.data.offset + 300), totalItens: ordenados.length, offset: body.data.offset, consultadoEm: new Date().toISOString() });
     }
     if (modo === 'resumo') {
       const anteriorFim = new Date(Date.parse(periodo.inicio) - 864e5).toISOString().slice(0, 10);
