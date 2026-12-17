@@ -1,3 +1,4 @@
+import { exigirPermissao, escopoImportacao } from '../_shared/permissoes.ts';
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireEnv } from "../_shared/env.ts";
 import { fetchAllSellers } from "../_shared/sellers.ts";
@@ -23,6 +24,8 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+  const checklistNegado = await exigirPermissao(req, 'dados.importar', true); if (checklistNegado) return checklistNegado;
+  const podeLoja = await escopoImportacao(req);
 
   try {
     const supabaseUrl = requireEnv("SUPABASE_URL");
@@ -88,7 +91,7 @@ Deno.serve(async (req) => {
 
     const sellerIdMap = new Map<string, string>();
     for (const s of sellerRows || []) {
-      sellerIdMap.set(s.cust_id, s.id);
+      if (podeLoja(s.cust_id)) sellerIdMap.set(s.cust_id, s.id);
     }
 
     // Stream-parse the CSV line by line, dedup with a Map keyed by composite,

@@ -1,4 +1,4 @@
-import * as XLSX from "xlsx";
+import { carregarXlsx } from "@/lib/export/lazy";
 import type { CarteiraDataset, CarteiraSeller, CarteiraPoint, CarteiraListing } from "@/hooks/carteira/useCarteiraData";
 
 /* ═══════════ Schema esperado do arquivo diário ═══════════ */
@@ -86,6 +86,7 @@ export async function parseExtraction(file: File, onProgress?: ParseProgress): P
   const buf = await file.arrayBuffer();
 
   await report("decode", "Decodificando a planilha (.xlsx)…", 20);
+  const XLSX = await carregarXlsx();
   const wb = XLSX.read(buf, { cellDates: true });
   const sheet = wb.Sheets[wb.SheetNames[0]];
   if (!sheet) throw new SchemaError("A planilha não contém nenhuma aba legível.");

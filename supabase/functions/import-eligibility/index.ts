@@ -1,3 +1,4 @@
+import { exigirPermissao, escopoImportacao } from '../_shared/permissoes.ts';
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireEnv } from "../_shared/env.ts";
 
@@ -53,6 +54,8 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+  const checklistNegado = await exigirPermissao(req, 'dados.importar', true); if (checklistNegado) return checklistNegado;
+  const podeLoja = await escopoImportacao(req);
 
   try {
     const supabaseUrl = requireEnv("SUPABASE_URL");
@@ -119,7 +122,7 @@ Deno.serve(async (req) => {
       const cols = parseCSVLine(line);
       if (cols.length < maxNeeded) continue;
       const custId = (cols[iCustId]?.trim() || "").replace(/[.,]0$/, "");
-      if (custId) custIds.add(custId);
+      if (custId && podeLoja(custId)) custIds.add(custId);
     }
 
     // Fetch seller IDs in batches to avoid huge IN queries

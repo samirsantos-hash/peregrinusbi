@@ -1,3 +1,4 @@
+import { exigirPermissao, escopoImportacao } from '../_shared/permissoes.ts';
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireEnv } from "../_shared/env.ts";
 
@@ -251,6 +252,8 @@ function detectSufixo(headers: string[], rows: Record<string, string>[]): string
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  const checklistNegado = await exigirPermissao(req, 'dados.importar', true); if (checklistNegado) return checklistNegado;
+  const podeLoja = await escopoImportacao(req);
   try {
     const supabase = createClient(
       requireEnv("SUPABASE_URL"),
@@ -304,7 +307,7 @@ Deno.serve(async (req) => {
       const obj: Record<string, string> = {};
       headers.forEach((h, idx) => { obj[h] = (cols[idx] ?? "").replace(/^"|"$/g, ""); });
       const mapped = mapper.map(obj, sourceFile);
-      if (mapped) rows.push(mapped); else rejected.push(`line ${i + 1}`);
+      if (mapped && podeLoja(String(mapped.cust_id ?? ""))) rows.push(mapped); else rejected.push(`line ${i + 1}`);
     }
 
     // Full-replace strategy per source_file+sufixo? Safer: append; dedup deferred to consumers.

@@ -1,3 +1,4 @@
+import { exigirPermissao, escopoImportacao, segredoRotina } from '../_shared/permissoes.ts';
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireEnv } from "../_shared/env.ts";
 
@@ -79,6 +80,8 @@ function cell(raw: string, decimal: "." | ","): string | null {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  const negado = await exigirPermissao(req, 'dados.importar', true); if (negado) return negado;
+  const podeLoja = await escopoImportacao(req);
 
   const supabase = createClient(
     requireEnv("SUPABASE_URL"),
@@ -108,8 +111,9 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => ({}));
     path = String(body?.path ?? "").trim();
-    const bucket = String(body?.bucket ?? "sftp-raw");
+    const bucket = "sftp-raw";
     if (!path) return await fail("Parâmetro 'path' é obrigatório.");
+    if (path.length > 300 || path.includes("..") || path.startsWith("/") || !/^[\w./-]+$/.test(path)) return await fail("Caminho de arquivo inválido.");
 
     const feed = detectFeed(path);
     if (!feed) {
@@ -125,7 +129,11 @@ Deno.serve(async (req) => {
       .select("id").single();
     execId = exec?.id ?? null;
 
-    const dl = await supabase.storage.from(bucket).download(path);
+    // Browser callers read the file with their own session so the bucket's read policy applies; only the routine secret uses service access.
+    const leitor = segredoRotina(req) ? supabase : createClient(requireEnv("SUPABASE_URL"), requireEnv("SUPABASE_ANON_KEY"), {
+      global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
+    });
+    const dl = await leitor.storage.from(bucket).download(path);
     if (dl.error || !dl.data) return await fail(`Falha ao ler do Storage: ${dl.error?.message ?? "arquivo inexistente"}`);
 
     // BOM removido ANTES de ler o header
@@ -165,6 +173,7 @@ Deno.serve(async (req) => {
       if (!cust || !month) {
         return await fail(`Linha ${i + 1}: CUS_CUST_ID_SEL ou TIM_MONTH_ID vazio. Importação abortada.`);
       }
+      if (!podeLoja(cust)) continue;
       const dados: Record<string, string | null> = {};
       for (let c = 0; c < header.length; c++) dados[header[c]] = cell(cols[c], cfg.decimal);
 

@@ -5,8 +5,7 @@ import {
   Upload, CheckCircle, Loader2, FileText, X, BarChart3,
   CalendarDays, Package, Gift, AlertCircle, PartyPopper, Megaphone,
 } from "lucide-react";
-import * as XLSX from "xlsx";
-import JSZip from "jszip";
+import { carregarJsZip, carregarXlsx } from "@/lib/export/lazy";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -258,6 +257,7 @@ const BatchUploadPanel = ({ onSuccess }: BatchUploadPanelProps) => {
       updateSlot(key, { status: "uploading", extractPhase: "reading", extractProgress: 10, errorMsg: "", file });
       const buffer = await file.arrayBuffer();
       updateSlot(key, { extractPhase: "parsing", extractProgress: 60 });
+      const XLSX = await carregarXlsx();
       const wb = XLSX.read(buffer, { type: "array" });
       const ws = wb.Sheets[wb.SheetNames[0]];
       text = XLSX.utils.sheet_to_csv(ws, { FS: ";" });
@@ -266,6 +266,7 @@ const BatchUploadPanel = ({ onSuccess }: BatchUploadPanelProps) => {
         updateSlot(key, { status: "uploading", extractPhase: "reading", extractProgress: 5, errorMsg: "", file });
         const buffer = await file.arrayBuffer();
         updateSlot(key, { extractPhase: "extracting", extractProgress: 20 });
+        const JSZip = await carregarJsZip();
         const zip = await JSZip.loadAsync(buffer);
         const entries = Object.values(zip.files).filter(
           (f) => !f.dir && /\.(csv|txt|xlsx)$/i.test(f.name),
@@ -288,6 +289,7 @@ const BatchUploadPanel = ({ onSuccess }: BatchUploadPanelProps) => {
             updateSlot(key, { extractProgress: 20 + Math.round(meta.percent * 0.5) });
           });
           updateSlot(key, { extractPhase: "parsing", extractProgress: 75 });
+          const XLSX = await carregarXlsx();
           const wb = XLSX.read(buf, { type: "array" });
           const ws = wb.Sheets[wb.SheetNames[0]];
           text = XLSX.utils.sheet_to_csv(ws, { FS: ";" });
@@ -564,7 +566,7 @@ const BatchUploadPanel = ({ onSuccess }: BatchUploadPanelProps) => {
               <PartyPopper className="w-6 h-6 text-emerald shrink-0" />
               <div className="flex-1">
                 <p className="text-sm font-semibold text-emerald">
-                  ✅ Atualização de Base Concluída com Sucesso!
+                  Atualização de Base Concluída com Sucesso!
                 </p>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   {totalSuccess} de {totalStaged} planilha(s) processada(s).

@@ -9,12 +9,22 @@ import {
   type AvisoMl,
   caminhoRecurso,
   chaveDedupe,
+  recursoDoTopico,
   topicoAceito,
 } from "./mlGestao.ts";
 
 type Admin = SupabaseClient;
 
 export async function persistirEProcessar(admin: Admin, aviso: AvisoMl, payload: unknown): Promise<"novo" | "duplicado"> {
+  // Unsigned provider notices: store only for connected active accounts, so forged notices for unknown users leave no trace.
+  const { data: contaAtiva } = await admin.from("ml_accounts").select("id").eq("ml_user_id", aviso.userId).eq("status", "active").maybeSingle();
+  if (!contaAtiva) return "duplicado";
+  if (!recursoDoTopico(aviso.topic, aviso.resource)) return "duplicado";
+  // Per-store rate cap: bursts beyond the provider's normal volume are dropped before any token use.
+  const umMinuto = new Date(Date.now() - 60_000).toISOString();
+  const { count } = await admin.from("ml_webhook_events").select("id", { count: "exact", head: true })
+    .eq("ml_user_id", aviso.userId).gte("recebido_em", umMinuto);
+  if ((count ?? 0) >= 300) return "duplicado";
   const dedupe = chaveDedupe(aviso);
   const { data, error } = await admin
     .from("ml_webhook_events")
@@ -64,7 +74,7 @@ export async function processarEvento(admin: Admin, eventId: string) {
   }
 
   const caminho = caminhoRecurso(ev.resource);
-  if (!caminho || !topicoAceito(ev.topic)) {
+  if (!caminho || !recursoDoTopico(ev.topic, ev.resource)) {
     await marcar(admin, ev.id, { status: "ignorado", account_id: conta.id, erro: "Recurso fora dos tópicos desta etapa." });
     return;
   }
@@ -83,6 +93,14 @@ export async function processarEvento(admin: Admin, eventId: string) {
   const resposta = await buscarMl(`https://api.mercadolibre.com${caminho}${sufixo}`, tok.access_token);
   if (!resposta.ok) {
     await marcar(admin, ev.id, { status: "erro", account_id: conta.id, codigo_ml: resposta.codigo, erro: resposta.erro });
+    return;
+  }
+
+  // Only act on resources the store's own token confirms belong to that store.
+  const r = (resposta.json ?? {}) as Record<string, unknown>;
+  const dono = r.seller_id ?? (r.seller as { id?: unknown } | undefined)?.id;
+  if (dono != null && String(dono) !== String(ev.ml_user_id)) {
+    await marcar(admin, ev.id, { status: "ignorado", account_id: conta.id, erro: "Recurso não pertence a esta conta." });
     return;
   }
 
@@ -113,7 +131,12 @@ export async function processarEvento(admin: Admin, eventId: string) {
   if (!topicoAceito(ev.topic) || ev.topic === "items" || ev.topic === "price_suggestion") return;
   const aviso = AVISO_POR_TOPICO[ev.topic];
   const { data: destinos } = await admin.rpc("ml_destinatarios_conta", { p_account_id: conta.id });
-  const linhas = (destinos ?? []).map((d: { user_id: string }) => ({
+  // Junta avisos repetidos: quem já tem aviso não lido do mesmo tipo e loja na última hora não recebe outro.
+  const desde = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  const { data: recentes } = await admin.from("notifications").select("user_id")
+    .eq("account_id", conta.id).eq("tipo", aviso.tipo).is("lida_em", null).gte("criado_em", desde);
+  const jaAvisados = new Set((recentes ?? []).map((r: { user_id: string }) => r.user_id));
+  const linhas = (destinos ?? []).filter((d: { user_id: string }) => !jaAvisados.has(d.user_id)).map((d: { user_id: string }) => ({
     user_id: d.user_id,
     account_id: conta.id,
     tipo: aviso.tipo,

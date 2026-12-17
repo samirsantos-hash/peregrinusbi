@@ -23,10 +23,12 @@ Deno.serve(async (req) => {
   if (!topic || !resource) return new Response("invalid", { status: 400 });
 
   const clientId = requireEnv("ML_CLIENT_ID");
-  if (body?.application_id != null && String(body.application_id) !== clientId) {
+  // application_id is mandatory: unsigned notices without it are rejected before storage.
+  if (body?.application_id == null || String(body.application_id) !== clientId) {
     return new Response("forbidden", { status: 403 });
   }
 
+  if (!/^\/[A-Za-z0-9/_-]{1,200}$/.test(resource)) return new Response("ok", { status: 200 });
   const admin = createClient(requireEnv("SUPABASE_URL"), requireEnv("SUPABASE_SERVICE_ROLE_KEY"));
   const linha = {
     topic: TOPICOS.has(topic) ? topic : `outro:${topic}`,
